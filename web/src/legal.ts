@@ -1,7 +1,7 @@
 // Dades legals del titular de la web. Un sol lloc per omplir-les.
 // Mentre un camp és buit, la línia corresponent no es mostra (mai es veuen claudàtors).
 // Quan hi hagi SL: posar company, nif, address i registry.
-import type { Lang } from './i18n';
+import { analytics, type Lang } from './i18n';
 
 export const LEGAL = {
   owner: 'Iscle Beltran Romeu',   // persona titular mentre l'SL està en constitució
@@ -9,13 +9,13 @@ export const LEGAL = {
   nif: '',                        // NIF del titular (obligatori per l'LSSI)
   address: '',                    // adreça completa amb codi postal
   registry: '',                   // dades del Registre Mercantil, quan n'hi hagi
-  updated: { es: '27 de noviembre de 2026', ca: '27 de novembre de 2026', en: '27 November 2026' },
+  updated: { es: '1 de diciembre de 2026', ca: '1 de desembre de 2026', en: '1 December 2026' },
 };
 
 const W = {
-  es: { inForm: 'sociedad en constitución', brand: 'la marca', hosting: 'Vercel Inc. (alojamiento de la web y del formulario)', mail: 'ImprovMX y Google (Gmail), correo electrónico', noStats: 'Hoy <strong>no usamos ninguna herramienta de estadísticas</strong>. Si un día la usamos, será una que no use cookies ni guarde nada en tu dispositivo, y lo diremos aquí antes de activarla.' },
-  ca: { inForm: 'societat en constitució', brand: 'la marca', hosting: 'Vercel Inc. (allotjament de la web i del formulari)', mail: 'ImprovMX i Google (Gmail), correu electrònic', noStats: 'Avui <strong>no fem servir cap eina d’estadístiques</strong>. Si algun dia en fem servir una, serà sense galetes i sense guardar res al teu dispositiu, i ho direm aquí abans d’activar-la.' },
-  en: { inForm: 'company being incorporated', brand: 'the brand', hosting: 'Vercel Inc. (website and form hosting)', mail: 'ImprovMX and Google (Gmail), email', noStats: 'Today we <strong>use no analytics tool at all</strong>. If we ever use one, it will not use cookies or store anything on your device, and we will say so here before turning it on.' },
+  es: { inForm: 'sociedad en constitución', brand: 'la marca', hosting: 'Vercel Inc. (alojamiento de la web y del formulario)', mail: 'ImprovMX y Google (Gmail), correo electrónico', statsWhere: 'Estados Unidos', noStats: 'Hoy <strong>no usamos ninguna herramienta de estadísticas</strong>. Si un día la usamos, será una que no use cookies ni guarde nada en tu dispositivo, y lo diremos aquí antes de activarla.' },
+  ca: { inForm: 'societat en constitució', brand: 'la marca', hosting: 'Vercel Inc. (allotjament de la web i del formulari)', mail: 'ImprovMX i Google (Gmail), correu electrònic', statsWhere: 'Estats Units', noStats: 'Avui <strong>no fem servir cap eina d’estadístiques</strong>. Si algun dia en fem servir una, serà sense galetes i sense guardar res al teu dispositiu, i ho direm aquí abans d’activar-la.' },
+  en: { inForm: 'company being incorporated', brand: 'the brand', hosting: 'Vercel Inc. (website and form hosting)', mail: 'ImprovMX and Google (Gmail), email', statsWhere: 'United States', noStats: 'Today we <strong>use no analytics tool at all</strong>. If we ever use one, it will not use cookies or store anything on your device, and we will say so here before turning it on.' },
 } as const;
 
 export function ownerName(lang: Lang) {
@@ -43,9 +43,14 @@ export function fillLegal(html: string, lang: Lang): string {
   // Proveïdors
   h = h.replace(pend('(PROVEEDOR DE ALOJAMIENTO|PROVEÏDOR D\'ALLOTJAMENT|HOSTING PROVIDER)[^\\]]*'), 'Vercel Inc.');
   h = h.replace(pend('(PROVEEDOR DE CORREO|PROVEÏDOR DE CORREU|EMAIL PROVIDER)[^\\]]*'), lang === 'en' ? 'ImprovMX and Google (Gmail)' : lang === 'ca' ? 'ImprovMX i Google (Gmail)' : 'ImprovMX y Google (Gmail)');
-  // Estadístiques: avui no n'hi ha
-  h = h.replace(/<tr><td><span class="pend">\[(PROVEEDOR DE ESTADÍSTICAS|PROVEÏDOR D'ESTADÍSTIQUES|ANALYTICS PROVIDER)[^\]]*\]<\/span><\/td>.*?<\/tr>/g, '');
-  h = h.replace(/<p>[^<]*<span class="pend">\[(PROVEEDOR DE ESTADÍSTICAS|PROVEÏDOR D'ESTADÍSTIQUES|ANALYTICS PROVIDER)\]<\/span>.*?<\/p>/g, `<p>${w.noStats}</p>`);
+  // Estadístiques: Vercel Web Analytics (sense galetes) si està activat a i18n.ts; si no, es diu que no n'hi ha
+  if (analytics) {
+    h = h.replace(pend('(PROVEEDOR DE ESTADÍSTICAS|PROVEÏDOR D\'ESTADÍSTIQUES|ANALYTICS PROVIDER)[^\\]]*'), 'Vercel Web Analytics (Vercel Inc.)');
+    h = h.replace(pend('(UE / UE y EE\\. UU\\.|UE / UE i EUA|EU / EU and US)'), w.statsWhere);
+  } else {
+    h = h.replace(/<tr><td><span class="pend">\[(PROVEEDOR DE ESTADÍSTICAS|PROVEÏDOR D'ESTADÍSTIQUES|ANALYTICS PROVIDER)[^\]]*\]<\/span><\/td>.*?<\/tr>/g, '');
+    h = h.replace(/<p>[^<]*<span class="pend">\[(PROVEEDOR DE ESTADÍSTICAS|PROVEÏDOR D'ESTADÍSTIQUES|ANALYTICS PROVIDER)\]<\/span>.*?<\/p>/g, `<p>${w.noStats}</p>`);
+  }
   // Altres
   h = h.replace(pend('(MARCA|BRAND)'), w.brand);
   h = h.replace(pend('30'), '30');

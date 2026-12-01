@@ -6,9 +6,18 @@ import Process from '../components/Process.astro';
 import Report from '../components/Report.astro';
 import Cta from '../components/Cta.astro';
 import Newsletter from '../components/Newsletter.astro';
+import { getCollection } from 'astro:content';
 import { path, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+// Últims articles del blog: un segon clic natural per a qui arriba a la portada i enllaços interns cap als articles.
+const latest = (await getCollection('blog', (e) => e.id.startsWith(`${lang}/`)))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || Number(!!b.data.image) - Number(!!a.data.image) || a.id.localeCompare(b.id)).slice(0, 3);
+const B = {
+  es: { k: 'Del blog', h: 'Normativa, origen y probador, explicados con datos.', all: 'Ver todos los artículos', read: 'min de lectura' },
+  ca: { k: 'Del blog', h: 'Normativa, origen i emprovador, explicats amb dades.', all: 'Veure tots els articles', read: 'min de lectura' },
+  en: { k: 'From the blog', h: 'Regulation, origin and the fitting room, explained with data.', all: 'See all articles', read: 'min read' },
+}[lang];
 const T = {
   es: {
     desc: 'Hebra mide lo que pasa dentro del probador de tu tienda de moda: qué se prueba y no se vende, por qué, y si lo que cambias hace vender. Con una etiqueta inteligente en cada prenda.',
@@ -204,11 +213,40 @@ const man = N.man.split(/(\[[^\]]+\])/).filter(Boolean).flatMap((part) =>
     </div>
   </section>
 
+  {latest.length > 0 && (
+    <section class="band perla tight" id="blog">
+      <div class="wrap">
+        <div class="split head-split">
+          <div><p class="kick">{B.k}</p><h2>{B.h}</h2></div>
+          <p class="lead"><a class="textlink" href={path(lang, '/blog/')}>{B.all}</a></p>
+        </div>
+        <ul class="posts">
+          {latest.map((p) => (
+            <li>
+              <a href={path(lang, `/blog/${p.id.split('/').slice(1).join('/')}/`)}>
+                {p.data.image && <img src={p.data.image} alt={p.data.imageAlt ?? ''} width="800" height="450" loading="lazy" decoding="async" />}
+                <span class="kick">{p.data.kicker}</span>
+                <h3>{p.data.title}</h3>
+                <span class="quiet">{p.data.minutes} {B.read}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
   <Newsletter lang={lang} />
   <Cta lang={lang} />
 </Base>
 
 <style>
+  .posts { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1.5rem; }
+  @media (min-width: 860px) { .posts { grid-template-columns: repeat(3, 1fr); } }
+  .posts a { display: grid; gap: .6rem; text-decoration: none; color: inherit; }
+  .posts img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); }
+  .posts h3 { margin: 0; color: var(--on-light); transition: color .3s; }
+  .posts a:hover h3 { color: var(--deep); }
+  .posts .kick { margin: .4rem 0 0; }
   h2.big { font-size: clamp(2.4rem, 1.3rem + 4.4vw, 6.2rem); line-height: .96; letter-spacing: -0.055em; max-width: 16ch; margin-bottom: clamp(2.5rem, 6vw, 5rem); }
   .head-split { align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
   .head-split h2 { margin: 0; }
