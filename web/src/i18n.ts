@@ -21,6 +21,16 @@ export const contacts = [
 // Clave pública de Web3Forms (web3forms.com, gratis). Vacía: el formulario abre el correo del visitante.
 export const formKey = '435be49d-46fb-4fdf-aee1-dfc823cf9c9a';
 export const mainEmail = 'clientes@hebraia.com';
+// Perfils públics d'Hebra. Surten al peu i a les dades estructurades (sameAs): cada perfil que enllaça a hebraia.com
+// i que hebraia.com enllaça reforça la identitat de la marca a Google. Buit = no es mostra.
+export const social: { name: string; url: string }[] = [
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/145439149/' },
+  { name: 'Instagram', url: 'https://www.instagram.com/hebra.trace/' },
+  { name: 'TikTok', url: 'https://www.tiktok.com/@hebra.trace' },
+].filter((s) => s.url);
+// Estadístiques sense galetes: Vercel Web Analytics (gratuït al pla Hobby). S'ha d'activar al tauler de Vercel
+// (projecte hebra-web → Analytics → Enable). false = no es carrega cap script i la privacitat diu que no n'hi ha.
+export const analytics = true;
 // Formulario de la newsletter en MailerLite (cuenta 2722998, grupo «Newsletter web hebraia.com»).
 export const newsletterAction = 'https://assets.mailerlite.com/jsonp/2722998/forms/204389154466825680/subscribe';
 

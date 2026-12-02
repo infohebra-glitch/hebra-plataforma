@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { ui, path, langs, langShort, langName, contacts, mainEmail, type Lang } from '../i18n';
+import { ui, path, langs, langShort, langName, contacts, mainEmail, social, analytics, type Lang } from '../i18n';
 import { seo } from '../seo';
 import Newsletter from '../components/Newsletter.astro';
 
@@ -36,7 +36,12 @@ const org = {
   description: seo[lang]['/'].desc,
   address: { '@type': 'PostalAddress', addressLocality: 'Barcelona', addressCountry: 'ES' },
   areaServed: 'EU',
-  sameAs: ['https://www.instagram.com/hebra.trace/', 'https://www.tiktok.com/@hebra.trace'],
+  sameAs: social.map((s) => s.url),
+  founder: [
+    { '@type': 'Person', name: 'Iscle Beltran', jobTitle: 'CEO', sameAs: 'https://www.linkedin.com/in/isclebeltran' },
+    { '@type': 'Person', name: 'Guillem Serra', sameAs: 'https://www.linkedin.com/in/guillem-serra-sentinella-4b1a45182' },
+  ],
+  knowsAbout: ['Trazabilidad textil', 'Pasaporte digital de producto', 'Probadores de tiendas de moda', 'Retail de moda', 'Normativa textil europea'],
   contactPoint: { '@type': 'ContactPoint', contactType: 'sales', email: mainEmail, availableLanguage: ['es', 'ca', 'en'] },
 };
 const website = { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: 'Hebra', inLanguage: ['es', 'ca', 'en'], publisher: { '@id': `${site}/#organization` } };
@@ -91,6 +96,7 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   <meta name="twitter:card" content="summary_large_image" />
   {!bare && <script type="application/ld+json" set:html={jsonld} />}
   <script is:inline>document.documentElement.classList.add('js');</script>
+  {analytics && !bare && <script is:inline defer src="/_vercel/insights/script.js"></script>}
 </head>
 <body class={bare ? 'bare' : ''}>
   {!bare && (
@@ -134,12 +140,12 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
             <ul>
               <li><a href={path(lang, '/piloto/')}>{t.pilot}</a></li>
               <li><a href={path(lang, '/contacto/')}>{t.contact}</a></li>
+              <li><a href={path(lang, '/blog/')}>Blog</a></li>
               <li><a href={'#newsletter'}>{t.newsletter}</a></li>
             </ul>
             <ul>
               {contacts.map((c) => <li><a href={`mailto:${c.email}`}>{c.email}</a></li>)}
-              <li><a href="https://www.instagram.com/hebra.trace/" rel="noopener">Instagram</a></li>
-              <li><a href="https://www.tiktok.com/@hebra.trace" rel="noopener">TikTok</a></li>
+              {social.map((s) => <li><a href={s.url} rel="noopener me">{s.name}</a></li>)}
               <li><a href={path(lang, '/p/demo/')}>{t.fichaDemo}</a></li>
             </ul>
           </nav>
