@@ -24,7 +24,7 @@ export const mainEmail = 'clientes@hebraia.com';
 // Perfils públics d'Hebra. Surten al peu i a les dades estructurades (sameAs): cada perfil que enllaça a hebraia.com
 // i que hebraia.com enllaça reforça la identitat de la marca a Google. Buit = no es mostra.
 export const social: { name: string; url: string }[] = [
-  { name: 'LinkedIn', url: '' }, // posar l'URL de la pàgina d'empresa (linkedin.com/company/...) quan es tingui
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/145439149/' },
   { name: 'Instagram', url: 'https://www.instagram.com/hebra.trace/' },
   { name: 'TikTok', url: 'https://www.tiktok.com/@hebra.trace' },
 ].filter((s) => s.url);
