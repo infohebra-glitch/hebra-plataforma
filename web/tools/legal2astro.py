@@ -49,7 +49,7 @@ def render(lines):
     out, i = [], 0
     while i < len(lines):
         ln = lines[i].rstrip()
-        if not ln or ln == '---':
+        if not ln or ln == '---' or ln.startswith('> ⚖'):  # notes internes per a l'advocat: no es publiquen
             i += 1; continue
         if ln.startswith('### '):
             out.append(f'<h2>{inline(ln[4:])}</h2>'); i += 1; continue
@@ -98,11 +98,12 @@ for n, (view, route, titles, descs) in PAGES.items():
 // Generat a partir de /mnt/project-files/web/legal/textos-legals-*.md (no editar a mà: canviar el markdown i regenerar).
 import Legal from '../components/Legal.astro';
 import {{ mainEmail, type Lang }} from '../i18n';
+import {{ fillLegal }} from '../legal';
 interface Props {{ lang: Lang }}
 const {{ lang }} = Astro.props;
 const T = {json.dumps(data, ensure_ascii=False, indent=1)} as const;
 const email = `<a class="textlink" href="mailto:${{mainEmail}}">${{mainEmail}}</a>`;
-const body = T[lang].html.replaceAll('__EMAIL__', email);
+const body = fillLegal(T[lang].html.replaceAll('__EMAIL__', email), lang);
 ---
 <Legal lang={{lang}} route="{route}" title={{T[lang].title}} description={{T[lang].description}}>
   <Fragment set:html={{body}} />
