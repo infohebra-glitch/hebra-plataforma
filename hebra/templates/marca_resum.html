@@ -1,0 +1,58 @@
+{% extends "marca_base.html" %}
+{% block titol %}Resum{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>Resum</h1><p>{{ r.mes.nom }} · comparat amb {{ r.mes_abans.nom }}</p></header>
+
+<section class="mq-kpis" aria-label="Xifres del mes">
+  <div class="mq-kpi"><b>{{ r.actives|num }}</b><span>peces activades{% if r.lliures %} · {{ r.lliures }} per activar{% endif %}</span></div>
+  <div class="mq-kpi"><b>{{ r.mes.tocs|num }}</b><span>tocs aquest mes{% if r.var_tocs is not none %} · <em class="{{ 'mq-pujada' if r.var_tocs >= 0 else 'mq-baixada' }}">{{ '+' if r.var_tocs >= 0 }}{{ r.var_tocs }} %</em>{% endif %}</span></div>
+  <div class="mq-kpi"><b>{{ r.mes.persones|num }}</b><span>persones aquest mes (estimat)</span></div>
+  <div class="mq-kpi"><b>{{ r.mes.vendes|num }}</b><span>peces venudes aquest mes</span></div>
+  <div class="mq-kpi mq-desk"><b>{{ r.pct_tocades if r.pct_tocades is not none else '–' }} %</b><span>peces tocades alguna vegada</span></div>
+  <div class="mq-kpi mq-desk"><b>{{ r.tocs_per_peca|num }}</b><span>tocs per peça tocada</span></div>
+  <div class="mq-kpi mq-desk"><b>{{ r.persones|num }}</b><span>clientes que es deixen recordar · {{ r.pct_perfil if r.pct_perfil is not none else 0 }} % amb perfil</span></div>
+  <a class="mq-kpi mq-kpi-enllac" href="/m/{{ marca.id }}/comunitat"><b>{{ r.fotos_pendents }}</b><span>fotos per aprovar →</span></a>
+</section>
+
+<section class="mq-bloc">
+  <h2>Recomanacions per a {{ marca.nom }}</h2>
+  <p class="mq-sub">Fetes a partir del vostre històric. S'actualitzen soles.</p>
+  {% if rec %}
+  <ol class="mq-rec">
+    {% for x in rec %}<li class="mq-p{{ x.prioritat }}"><strong>{{ x.titol }}</strong><span>{{ x.text }}</span></li>{% endfor %}
+  </ol>
+  {% else %}<p class="mq-buit">Quan hi hagi tocs, aquí sortiran les recomanacions.</p>{% endif %}
+</section>
+
+<div class="mq-dues">
+  <section class="mq-bloc"><h2>Tocs i persones per mes</h2><div class="mq-grafic">{{ g_tocs|safe }}</div>
+    <p class="mq-nota">Persones: les clientes que es deixen recordar, i una per peça per a la resta.</p></section>
+  <section class="mq-bloc"><h2>Vendes per mes</h2><div class="mq-grafic">{{ g_vendes|safe }}</div>
+    <p class="mq-nota">Peces marcades com a venudes a «Peces». <a href="/m/{{ marca.id }}/historic">Tot l'històric →</a></p></section>
+</div>
+
+<div class="mq-dues">
+  <section class="mq-bloc">
+    <h2>Models que més es toquen</h2>
+    {% if models %}
+    <div class="mq-taula-caixa"><table class="mq-taula">
+      <thead><tr><th scope="col">Model</th><th scope="col" class="n">Peces</th><th scope="col" class="n">Tocs</th><th scope="col" class="n">Persones</th><th scope="col" class="n mq-desk-c">Fotos</th></tr></thead>
+      <tbody>{% for m in models %}<tr><th scope="row">{{ m.nom }}<small>{{ m.colleccio }}</small></th><td class="n">{{ m.actives }}</td><td class="n">{{ m.tocs }}</td><td class="n">{{ m.persones }}</td><td class="n mq-desk-c">{{ m.fotos }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="mq-buit">Encara no hi ha models. <a href="/m/{{ marca.id }}/peces">Crea'n un →</a></p>{% endif %}
+  </section>
+  <section class="mq-bloc">
+    <h2>D'on venen i què miren</h2>
+    {% if canals %}
+    <h3>Tocs per peça segons on s'ha venut</h3>
+    <ul class="mq-barres">{% set mx = (canals|map(attribute='per_peca')|max) or 1 %}
+      {% for k in canals %}<li><span>{{ k.canal }} <small>({{ k.peces }} peces)</small></span><span class="mq-barra"><i style="width: {{ (100 * k.per_peca / mx)|round|int }}%"></i></span><b>{{ k.per_peca|num }}</b></li>{% endfor %}
+    </ul>{% endif %}
+    {% if blocs %}
+    <h3>% de visites que obren cada part</h3>
+    <ul class="mq-barres">{% for b in blocs %}<li><span>{{ b.bloc }}</span><span class="mq-barra"><i style="width: {{ b.pct }}%"></i></span><b>{{ b.pct }} %</b></li>{% endfor %}</ul>
+    {% endif %}
+    {% if not canals and not blocs %}<p class="mq-buit">Sense dades encara.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

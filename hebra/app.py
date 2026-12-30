@@ -26,7 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import __version__, api, auth, db, fitxa, fitxa_config, informes, passarella, proves, retencio, temps, textos, vendes
-from . import autenticitat, imatges, informes_programats, provadors, siluetes
+from . import autenticitat, imatges, informes_programats, marques, provadors, siluetes, web_marques
 from .integracions import motor as integracions_motor
 from .config import carrega
 
@@ -34,6 +34,7 @@ ARREL = Path(__file__).parent
 cfg = carrega()
 con = db.ConnexioPerFil(cfg.ruta_bd)  # una connexió per fil (vegeu db.ConnexioPerFil)
 db.inicialitza(con)
+marques.crea_espais_inicials(con)  # v0.9: espais de Briss i Nòmada Pirineu (si encara no hi són)
 
 log = logging.getLogger("hebra")
 
@@ -200,8 +201,8 @@ async def _cicle_de_vida(_app):
 MIDA_MAXIMA_COS = 12 * 1024 * 1024   # importacions CSV (10 MB) i lots de la passarel·la
 METODES_SEGURS = ("GET", "HEAD", "OPTIONS")
 # Rutes amb sessió del navegador (galeta o HTTP Basic): només s'accepten escriptures des de la mateixa web.
-RUTES_AMB_SESSIO = ("/api/v2/", "/botiga/")
-SENSE_MEMORIA_CAU = ("/p/", "/api/", "/botiga/")
+RUTES_AMB_SESSIO = ("/api/v2/", "/botiga/", "/m/", "/t/", "/cervell/")
+SENSE_MEMORIA_CAU = ("/p/", "/api/", "/botiga/", "/m/", "/t/", "/cervell/")
 
 
 def _capcalera(scope, nom: bytes) -> str:
@@ -289,6 +290,7 @@ app.state.limit_fitxa_get = auth.CubellTestimonis(capacitat=60, ritme=1.0)   # o
 app.state.limit_no_trobada = auth.LimitIntents(maxim=20, finestra_s=10 * 60)  # qui prova codis de fitxa a l'atzar
 app.state.limit_botiga = auth.LimitIntents(maxim=10, finestra_s=15 * 60)     # usuari bàsic de /botiga
 app.include_router(api.router)
+app.include_router(web_marques.router)  # v0.9: marques sense botiga (/t, /m, /cervell)
 plantilles = Jinja2Templates(directory=ARREL / "templates")
 plantilles.env.globals["pais"] = textos.pais
 plantilles.env.globals["bandera"] = textos.bandera
