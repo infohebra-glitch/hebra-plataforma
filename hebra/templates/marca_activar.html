@@ -1,0 +1,59 @@
+{% extends "marca_base.html" %}
+{% block titol %}Activar{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>Activar una peça</h1></header>
+<nav class="mq-segment" aria-label="Com t'arriben les etiquetes">
+  <a href="?mode=buides" {% if mode == 'buides' %}aria-current="page"{% endif %}>Etiquetes buides</a>
+  <a href="?mode=gravades" {% if mode == 'gravades' %}aria-current="page"{% endif %}>Ja gravades</a>
+</nav>
+
+{% if nova %}
+<section class="mq-bloc mq-grava" id="grava" data-url="{{ url_nova }}">
+  <h2>Ara grava l'etiqueta</h2>
+  <p><strong>{{ nova.model_nom }}{% if nova.numero %} · número {{ nova.numero }}{% endif %}</strong> ja té el seu enllaç únic.</p>
+  <button type="button" class="mq-boto mq-gran" id="boto-grava" hidden>Acosta el mòbil i grava</button>
+  <p class="mq-estat" id="estat-grava" role="status" aria-live="polite"></p>
+  <div id="sense-webnfc">
+    <p>Si el teu mòbil no grava des d'aquí (iPhone, o un navegador que no sigui Chrome a Android), copia aquest enllaç i grava'l amb l'app gratuïta <strong>NFC Tools</strong> (Escriure → Afegir un registre → URL):</p>
+    <p class="mq-url"><code>{{ url_nova }}</code> <button type="button" class="mq-boto mq-sec" data-copia="{{ url_nova }}">Copia</button></p>
+  </div>
+  <p><a href="/m/{{ marca.id }}/activar" class="mq-boto mq-sec">Activa la següent</a> <a href="/t/{{ nova.token }}" class="mq-enllac" target="_blank" rel="noopener">Veure la pàgina</a></p>
+</section>
+{% endif %}
+
+{% if mode == 'buides' %}
+<section class="mq-bloc">
+  <h2>Tria la peça</h2>
+  <p class="mq-sub">Hebra crea un enllaç únic per a aquesta peça i el grava a l'etiqueta buida. Sota demanda, d'una en una.</p>
+  {% if models %}
+  <form method="post" action="/m/{{ marca.id }}/activar" class="mq-form" id="form-activa">
+    <label>Model<select name="model_id" required id="tria-model">{% for m in models %}<option value="{{ m.id }}" data-seguent="{{ seguents[m.id] }}">{{ m.nom }}{% if m.colleccio %} · {{ m.colleccio }}{% endif %}</option>{% endfor %}</select></label>
+    <div class="mq-fila">
+      <label>Número de la peça<input name="numero" id="numero" inputmode="numeric" pattern="[0-9]*" value="{{ seguents[models[0].id] }}"></label>
+      <label>On es vendrà<select name="canal">{% for k, t in CANALS.items() %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+    </div>
+    <label>Lloc (fira, refugi, botiga), si cal<input name="lloc" maxlength="80"></label>
+    <button type="submit" class="mq-boto mq-gran">Crea l'enllaç i grava</button>
+  </form>
+  {% else %}<p class="mq-buit">Primer crea un model a <a href="/m/{{ marca.id }}/peces">Peces</a>.</p>{% endif %}
+</section>
+{% else %}
+<section class="mq-bloc">
+  <h2>Etiquetes que arriben ja gravades</h2>
+  <ol class="mq-passos">
+    <li>Tingues aquest espai obert en aquest mòbil (ja has entrat).</li>
+    <li>Toca l'etiqueta de la peça amb el mòbil.</li>
+    <li>S'obre un formulari: tria model, número i on es vendrà. Llestos.</li>
+  </ol>
+  <p class="mq-sub">Si qui toca l'etiqueta no és de la marca, veurà que la peça encara no està activada.</p>
+</section>
+<section class="mq-bloc">
+  <h2>Demana un lot d'enllaços per a la fàbrica</h2>
+  <p class="mq-sub">Baixes un fitxer amb un enllaç per etiqueta. El proveïdor el grava a cada etiqueta abans d'enviar-te-les.</p>
+  <form method="post" action="/m/{{ marca.id }}/lot" class="mq-form mq-fila">
+    <label>Quantes etiquetes<input name="n" inputmode="numeric" pattern="[0-9]*" value="100" required></label>
+    <button type="submit" class="mq-boto">Baixa el fitxer</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

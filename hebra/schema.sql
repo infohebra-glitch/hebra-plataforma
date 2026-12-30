@@ -487,3 +487,114 @@ CREATE TABLE IF NOT EXISTS demo_peca_desada (
     botiga_id      TEXT NOT NULL DEFAULT 'PROVA-01',
     etiquetes_json TEXT NOT NULL DEFAULT '[]'   -- [{talla, nfc_token, nfc_uid, nfc_ctr, nfc_ctr_simulat, nfc_simulat}]
 );
+
+-- ================================================================ v0.9: marques sense botiga (només NFC)
+-- Marques petites que venen per Instagram, fires o botigues d'altres (Briss, Nòmada Pirineu...).
+-- Totes viuen a la mateixa instal·lació, cadascuna amb el seu accés; el «cervell» (només admin)
+-- les veu totes juntes. Vegeu docs/MARQUES-SENSE-BOTIGA.md.
+CREATE TABLE IF NOT EXISTS marca (
+    id          TEXT PRIMARY KEY,            -- slug: "briss", "nomada"
+    nom         TEXT NOT NULL,
+    config_json TEXT NOT NULL,               -- colors, blocs de la pàgina, camps propis, idiomes, votació...
+    prova       INTEGER NOT NULL DEFAULT 0,  -- 1 = dades de prova (no compten al cervell)
+    creada      TEXT NOT NULL
+);
+
+-- Persones de l'equip de la marca (no clientes). Accés només al seu espai.
+CREATE TABLE IF NOT EXISTS marca_usuari (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    correu      TEXT UNIQUE NOT NULL,
+    nom         TEXT NOT NULL,
+    hash_contrasenya TEXT NOT NULL,
+    versio_sessio INTEGER NOT NULL DEFAULT 0,
+    actiu       INTEGER NOT NULL DEFAULT 1,
+    creat       TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS marca_model (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    nom         TEXT NOT NULL,
+    colleccio   TEXT NOT NULL DEFAULT '',    -- drop o col·lecció
+    unitats     INTEGER,                     -- peces del drop (per al «12 de 40»)
+    historia    TEXT NOT NULL DEFAULT '',
+    composicio  TEXT NOT NULL DEFAULT '',
+    camps_json  TEXT NOT NULL DEFAULT '{}',  -- valors dels camps propis de la marca
+    imatge_id   INTEGER,
+    actiu       INTEGER NOT NULL DEFAULT 1,
+    creat       TEXT NOT NULL
+);
+
+-- Una peça física = una etiqueta NFC amb un enllaç únic /t/{token}.
+CREATE TABLE IF NOT EXISTS marca_peca (
+    token       TEXT PRIMARY KEY,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    model_id    INTEGER REFERENCES marca_model(id),
+    numero      INTEGER,
+    canal       TEXT,                        -- instagram | fira | botiga | web | altres
+    lloc        TEXT,                        -- nom de la fira, refugi o botiga
+    estat       TEXT NOT NULL DEFAULT 'lliure' CHECK (estat IN ('lliure', 'activa', 'venuda', 'baixa')),
+    origen      TEXT NOT NULL DEFAULT 'demanda',  -- demanda (gravada des del mòbil) | lot (ja gravada)
+    creada      TEXT NOT NULL,
+    activada    TEXT,
+    venuda      TEXT,
+    preu_eur    REAL,
+    regal_missatge TEXT,
+    regal_clienta TEXT                       -- qui l'ha escrit (no li ensenyem a ella)
+);
+CREATE INDEX IF NOT EXISTS ix_marca_peca_marca ON marca_peca(marca_id, estat);
+
+-- Clienta: identificador aleatori guardat al seu mòbil NOMÉS si ella ho accepta
+-- («recorda'm», o en fer una acció voluntària). Sense nom real, correu ni telèfon.
+CREATE TABLE IF NOT EXISTS marca_clienta (
+    id          TEXT PRIMARY KEY,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    alies       TEXT,
+    franja_edat TEXT,
+    genere      TEXT,
+    zona        TEXT,
+    creada      TEXT NOT NULL,
+    consentiment TEXT NOT NULL
+);
+
+-- Tot el que passa a la pàgina de la peça, amb el mateix format per a totes les marques.
+CREATE TABLE IF NOT EXISTS marca_event (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    token       TEXT,
+    clienta_id  TEXT,
+    visita      TEXT,                        -- id tècnic de la visita (dins la pàgina, sense galeta)
+    tipus       TEXT NOT NULL,               -- toc | bloc | vot | foto | regal_escrit | regal_vist | perfil | cim | reparacio | activa | venda
+    valor       TEXT,
+    ts          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_marca_event ON marca_event(marca_id, ts);
+CREATE INDEX IF NOT EXISTS ix_marca_event_clienta ON marca_event(clienta_id);
+
+-- Fotos (de clientes, logo, models). Les de clientes surten públiques quan la marca les aprova.
+CREATE TABLE IF NOT EXISTS marca_imatge (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    tipus       TEXT NOT NULL CHECK (tipus IN ('clienta', 'logo', 'model')),
+    token       TEXT,
+    clienta_id  TEXT,
+    text        TEXT,
+    estat       TEXT NOT NULL DEFAULT 'pendent' CHECK (estat IN ('pendent', 'aprovada', 'rebutjada')),
+    dades       BLOB NOT NULL,
+    mime        TEXT NOT NULL,
+    ts          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_marca_imatge ON marca_imatge(marca_id, tipus, estat);
+
+-- Entrades que la clienta afegeix a la peça: cims del quadern, peticions de reparació.
+CREATE TABLE IF NOT EXISTS marca_entrada (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    token       TEXT NOT NULL,
+    clienta_id  TEXT,
+    tipus       TEXT NOT NULL CHECK (tipus IN ('cim', 'reparacio')),
+    text        TEXT NOT NULL,
+    estat       TEXT NOT NULL DEFAULT 'oberta',
+    ts          TEXT NOT NULL
+);
