@@ -10,7 +10,7 @@
   <div class="mq-kpi"><b>{{ r.mes.vendes|num }}</b><span>peces venudes aquest mes</span></div>
   <div class="mq-kpi mq-desk"><b>{{ r.pct_tocades if r.pct_tocades is not none else '–' }} %</b><span>peces tocades alguna vegada</span></div>
   <div class="mq-kpi mq-desk"><b>{{ r.tocs_per_peca|num }}</b><span>tocs per peça tocada</span></div>
-  <div class="mq-kpi mq-desk"><b>{{ r.persones|num }}</b><span>clientes que es deixen recordar · {{ r.pct_perfil if r.pct_perfil is not none else 0 }} % amb perfil</span></div>
+  <div class="mq-kpi mq-desk"><b>{{ r.persones|num }}</b><span>clients que es deixen recordar · {{ r.pct_perfil if r.pct_perfil is not none else 0 }} % amb perfil</span></div>
   <a class="mq-kpi mq-kpi-enllac" href="/m/{{ marca.id }}/comunitat"><b>{{ r.fotos_pendents }}</b><span>fotos per aprovar →</span></a>
 </section>
 
@@ -26,7 +26,7 @@
 
 <div class="mq-dues">
   <section class="mq-bloc"><h2>Tocs i persones per mes</h2><div class="mq-grafic">{{ g_tocs|safe }}</div>
-    <p class="mq-nota">Persones: les clientes que es deixen recordar, i una per peça per a la resta.</p></section>
+    <p class="mq-nota">Persones: les clients que es deixen recordar, i una per peça per a la resta.</p></section>
   <section class="mq-bloc"><h2>Vendes per mes</h2><div class="mq-grafic">{{ g_vendes|safe }}</div>
     <p class="mq-nota">Peces marcades com a venudes a «Peces». <a href="/m/{{ marca.id }}/historic">Tot l'històric →</a></p></section>
 </div>

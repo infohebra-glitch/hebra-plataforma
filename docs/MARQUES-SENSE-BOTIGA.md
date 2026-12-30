@@ -21,3 +21,13 @@ Espai per a marques que venen sense botiga física (Briss per Instagram, Nòmada
 1. `desplegament/actualitza.sh` al servidor. En arrencar es creen els espais `briss` i `nomada`.
 2. Entrar a `/cervell/entra` amb l'usuari admin i, a «Espais i accessos», crear l'accés de cada marca.
 3. Opcional: «Crea una marca de prova» per veure el tauler amb dades simulades (no compta a les xifres).
+
+## Pàgina pròpia de cada disseny (v0.10)
+- La marca, a **Pàgines**, tria un disseny i ens envia què vol que expliqui la pàgina, tot el material (fotos, vídeos curts, PDF, documents; fins a 30 fitxers de 50 MB) i enllaços. Pot ser per a totes les peces del disseny o per a una peça concreta.
+- Hebra ho rep a **/cervell/pagines**: veu el text, baixa el material i munta la pàgina (títol, entradeta, portada, fins a 8 seccions amb foto i una galeria), fent servir directament les fotos de la marca. «Desa l'esborrany» o «Publica-la a les peces».
+- La pàgina publicada surt a dalt de tot quan es toca l'etiqueta, amb els colors de la marca. La d'una peça concreta té prioritat sobre la del disseny.
+- El material enviat és privat (només la marca i Hebra). Les fotos de la pàgina publicada són públiques.
+
+## Exportació
+- **Excel** (`/cervell/exporta.xlsx`, i cada marca la seva a Històric): portada amb xifres clau, comparativa, per mes, dissenys, canals, clients (codi anònim) i activitat. En català, amb filtres i formats.
+- CSV en brut (`/cervell/exporta.csv`) amb separador «;» i accents correctes per a Excel.

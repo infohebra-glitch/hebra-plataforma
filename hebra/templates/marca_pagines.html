@@ -1,0 +1,42 @@
+{% extends "marca_base.html" %}
+{% block titol %}Pàgines{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>Pàgines dels dissenys</h1>
+  <p>Cada disseny pot tenir la seva pàgina pròpia, la que veuen els vostres clients quan toquen l'etiqueta. Expliqueu-nos què voleu i envieu-nos les fotos i el material: nosaltres la preparem i la publiquem a totes les peces.</p></header>
+
+<ol class="mq-passos mq-passos-3">
+  <li><b>1</b><span>Tria el disseny i explica què vols que transmeti la pàgina.</span></li>
+  <li><b>2</b><span>Puja tot el material: fotos, vídeos, PDF, catàlegs o enllaços.</span></li>
+  <li><b>3</b><span>L'equip de Hebra la prepara i la veuràs publicada aquí mateix.</span></li>
+</ol>
+
+<section class="mq-bloc">
+  <h2>Dissenys</h2>
+  {% if dissenys %}
+  <ul class="mq-models mq-pagines">
+    {% for d in dissenys %}
+    <li>
+      {% if d.landing and d.landing.portada_id %}<img src="/m/li/{{ d.landing.portada_id }}" alt="" loading="lazy">{% elif d.m.imatge_id %}<img src="/m/img/{{ d.m.imatge_id }}" alt="" loading="lazy">{% else %}<span class="mq-foto-buida" aria-hidden="true"></span>{% endif %}
+      <div><strong>{{ d.m.nom }}</strong><small>{{ d.m.colleccio }}{% if d.peces_propies %} · {{ d.peces_propies }} peces amb pàgina pròpia{% endif %}</small></div>
+      <span class="mq-ins mq-i-{{ d.estat }}">{{ d.estat_nom }}</span>
+      <a href="/m/{{ marca.id }}/pagines/{{ d.m.id }}" class="mq-boto {% if d.estat != 'cap' %}mq-sec{% endif %}">{% if d.estat == 'cap' %}Envia el material{% else %}Obre{% endif %}</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="mq-buit">Primer crea un disseny a <a href="/m/{{ marca.id }}/peces">Peces</a>.</p>{% endif %}
+</section>
+
+{% if encarrecs %}
+<section class="mq-bloc">
+  <h2>El que ens heu enviat</h2>
+  <div class="mq-taula-caixa"><table class="mq-taula">
+    <thead><tr><th scope="col">Disseny</th><th scope="col">Per a</th><th scope="col" class="n">Fitxers</th><th scope="col">Estat</th><th scope="col" class="mq-desk-c">Data</th></tr></thead>
+    <tbody>{% for e in encarrecs %}<tr>
+      <th scope="row"><a href="/m/{{ marca.id }}/pagines/{{ e.model_id }}">{{ e.model_nom }}</a></th>
+      <td>{% if e.token %}Peça {{ e.numero or '' }}{% else %}Totes les peces{% endif %}</td>
+      <td class="n">{{ e.n_fitxers }}</td><td><span class="mq-ins mq-i-{{ e.estat }}">{{ e.estat_nom }}</span></td>
+      <td class="mq-desk-c">{{ e.creat[8:10] }}/{{ e.creat[5:7] }}/{{ e.creat[:4] }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

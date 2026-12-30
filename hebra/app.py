@@ -199,6 +199,9 @@ async def _cicle_de_vida(_app):
 
 
 MIDA_MAXIMA_COS = 12 * 1024 * 1024   # importacions CSV (10 MB) i lots de la passarel·la
+# v0.10: el material que les marques envien per a la pàgina de cada disseny (fotos, vídeos curts, PDF).
+# Per sota dels 100 MB que deixa passar el túnel de Cloudflare.
+MIDA_MAXIMA_MATERIAL = 95 * 1024 * 1024
 METODES_SEGURS = ("GET", "HEAD", "OPTIONS")
 # Rutes amb sessió del navegador (galeta o HTTP Basic): només s'accepten escriptures des de la mateixa web.
 RUTES_AMB_SESSIO = ("/api/v2/", "/botiga/", "/m/", "/t/", "/cervell/")
@@ -258,8 +261,9 @@ class Proteccions:
                 from urllib.parse import urlsplit
                 if urlsplit(origen).netloc.lower() != _capcalera(scope, b"host").lower():
                     return await _respon(envia, 403, "Petició des d'un altre lloc web")
+            maxim = MIDA_MAXIMA_MATERIAL if "/pagines/" in cami or "/encarrecs/" in cami else MIDA_MAXIMA_COS
             declarada = _capcalera(scope, b"content-length")
-            if declarada.isdigit() and int(declarada) > MIDA_MAXIMA_COS:
+            if declarada.isdigit() and int(declarada) > maxim:
                 return await _respon(envia, 413, "La petició és massa gran")
             rebut = 0
 
@@ -268,7 +272,7 @@ class Proteccions:
                 missatge = await receive()
                 if missatge["type"] == "http.request":
                     rebut += len(missatge.get("body", b""))
-                    if rebut > MIDA_MAXIMA_COS:
+                    if rebut > maxim:
                         raise HTTPException(413, "La petició és massa gran")
                 return missatge
 

@@ -1,7 +1,7 @@
 {% extends "marca_base.html" %}
 {% block titol %}{{ pf.c.alies or pf.codi }}{% endblock %}
 {% block cos %}
-<header class="mq-cap"><p><a href="/m/{{ marca.id }}/clientes" class="mq-enllac">← Clientes</a></p><h1>{{ pf.c.alies or pf.codi }}</h1>
+<header class="mq-cap"><p><a href="/m/{{ marca.id }}/clients" class="mq-enllac">← Clients</a></p><h1>{{ pf.c.alies or pf.codi }}</h1>
   <p>{{ pf.c.franja_edat or 'Edat no dita' }} · {{ pf.c.genere or 'gènere no dit' }} · {{ pf.c.zona or 'zona no dita' }}</p></header>
 <section class="mq-kpis">
   <div class="mq-kpi"><b>{{ pf.tocs }}</b><span>tocs</span></div>
@@ -17,7 +17,7 @@
     {% if not pf.models and not pf.blocs %}<p class="mq-buit">Poques dades encara.</p>{% endif %}
   </section>
   <section class="mq-bloc"><h2>Fotos</h2>
-    {% if pf.fotos %}<ul class="mq-fotos mq-fotos-petites">{% for f in pf.fotos %}<li><img src="/m/img/{{ f.id }}" alt="Foto de la clienta" loading="lazy"><small>{{ {'pendent': 'Per aprovar', 'aprovada': 'Publicada', 'rebutjada': 'Rebutjada'}[f.estat] }}</small></li>{% endfor %}</ul>
+    {% if pf.fotos %}<ul class="mq-fotos mq-fotos-petites">{% for f in pf.fotos %}<li><img src="/m/img/{{ f.id }}" alt="Foto del client" loading="lazy"><small>{{ {'pendent': 'Per aprovar', 'aprovada': 'Publicada', 'rebutjada': 'Rebutjada'}[f.estat] }}</small></li>{% endfor %}</ul>
     {% else %}<p class="mq-buit">Cap foto.</p>{% endif %}
   </section>
 </div>

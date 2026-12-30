@@ -36,7 +36,7 @@ BLOCS = {  # blocs que la marca pot ensenyar o amagar a la pàgina de la peça
     "historia": "Història de la marca",
     "numero": "Número de la peça (12/40)",
     "regal": "Mode regal",
-    "album": "Àlbum de fotos de clientes",
+    "album": "Àlbum de fotos de clients",
     "votacio": "Votació",
     "quadern": "Quadern de cims",
     "reparacio": "Demanar una reparació",
@@ -372,8 +372,8 @@ def clienta(con: sqlite3.Connection, marca_id: str, cid: str | None) -> sqlite3.
 
 
 def codi_clienta(cid: str) -> str:
-    """Nom curt que veu la marca («Clienta 7KQ2»): no diu res de la persona."""
-    return "Clienta " + re.sub(r"[^A-Z0-9]", "", cid.upper())[:4]
+    """Nom curt que veu la marca («Client 7KQ2»): no diu res de la persona."""
+    return "Client " + re.sub(r"[^A-Z0-9]", "", cid.upper())[:4]
 
 
 def desa_perfil(con: sqlite3.Connection, marca_id: str, cid: str, franja: str | None, genere: str | None,
@@ -698,7 +698,7 @@ def recomanacions(con: sqlite3.Connection, marca_id: str, r: dict | None = None)
         return rec
     if r["fotos_pendents"]:
         afegeix(f"Tens {r['fotos_pendents']} fotos per revisar",
-                "Aprova-les perquè surtin a la pàgina de la peça: és el contingut que més anima les altres clientes.", 1)
+                "Aprova-les perquè surtin a la pàgina de la peça: és el contingut que més anima els altres clients.", 1)
     mods = per_model(con, marca_id)
     amb_tocs = [m for m in mods if m["tocs"]]
     if amb_tocs:
@@ -729,15 +729,15 @@ def recomanacions(con: sqlite3.Connection, marca_id: str, r: dict | None = None)
     elif r["var_tocs"] is not None and r["var_tocs"] >= 25:
         afegeix("Els tocs pugen", f"Un {r['var_tocs']} % més que el mes passat. Bon moment per llançar la votació o un drop.", 3)
     if r["persones"] >= 5 and (r["pct_perfil"] or 0) < 30:
-        afegeix("Poques clientes diuen qui són",
+        afegeix("Pocs clients diuen qui són",
                 f"Només el {r['pct_perfil'] or 0} % deixa l'edat o la zona. Ofereix alguna cosa a canvi (un sorteig, "
-                "accés primer al drop) per conèixer-les millor.", 3)
+                "accés primer al drop) per conèixer-los millor.", 3)
     fid = clientes(con, marca_id, 50)
     fidels = [c for c in fid if c["fotos"] >= 2]
     if fidels:
         noms = ", ".join(c["alies"] or c["codi"] for c in fidels[:3])
-        afegeix("Cuida les clientes més fidels",
-                f"{noms} són les que més fotos proposen. Un detall (descompte, accés primer) les converteix en ambaixadores.", 2)
+        afegeix("Cuida els clients més fidels",
+                f"{noms} són els que més fotos proposen. Un detall (descompte, accés primer) els converteix en ambaixadors.", 2)
     vots = votacio(con, marca_id)
     if vots and sum(v["n"] for v in vots) >= 10:
         afegeix(f"La votació diu «{vots[0]['opcio']}»",
@@ -754,7 +754,7 @@ def recomanacions(con: sqlite3.Connection, marca_id: str, r: dict | None = None)
         hora = dh["hores"].most_common(1)[0][0] if dh["hores"] else None
         afegeix(f"El {DIES[i]} és el dia amb més tocs",
                 f"Publica a Instagram el {DIES[i]}" + (f" cap a les {hora} h" if hora is not None else "") +
-                ": és quan les teves clientes miren les peces.", 3)
+                ": és quan els teus clients miren les peces.", 3)
     rec.sort(key=lambda x: x["prioritat"])
     return rec[:8]
 
@@ -838,8 +838,8 @@ def exporta_csv(con: sqlite3.Connection, amb_prova: bool = False) -> str:
     import hashlib
     import io
     out = io.StringIO()
-    w = csv.writer(out)
-    w.writerow(["marca", "data", "tipus", "valor", "model", "colleccio", "canal", "peca", "clienta", "franja_edat",
+    w = csv.writer(out, delimiter=";")
+    w.writerow(["marca", "data", "accio", "detall", "disseny", "colleccio", "canal", "peca", "client", "edat",
                 "genere", "zona"])
     for r in con.execute("""
             SELECT e.marca_id, e.ts, e.tipus, e.valor, m.nom model, m.colleccio, p.canal, e.token, e.clienta_id,

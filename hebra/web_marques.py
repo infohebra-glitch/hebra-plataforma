@@ -3,7 +3,7 @@
   * /t/{token}          Pàgina de la peça per a la clienta (pública). Si l'etiqueta encara és lliure i
                         qui la toca és de la marca, s'hi activa.
   * /m/entra, /m/surt   Accés de l'equip de la marca (galeta `hebra_marca`, separada del tauler).
-  * /m/{marca}/...      Espai de la marca: resum, peces, activar, comunitat, clientes, històric, el meu espai.
+  * /m/{marca}/...      Espai de la marca: resum, peces, activar, comunitat, clients, històric, el meu espai.
   * /cervell/...        Totes les marques juntes. Només usuaris admin del tauler (galeta `hebra_sessio`).
 
 Tot és HTML fet al servidor (funciona igual al mòbil i a l'ordinador) amb un sol fitxer JS propi
@@ -19,7 +19,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
-from . import auth, grafics_svg, marques, temps
+from . import auth, exporta_marques, grafics_svg, marques, pagines, temps
 
 router = APIRouter(include_in_schema=False)
 plantilles = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -394,23 +394,28 @@ def m_tanca_entrada(request: Request, marca_id: str, eid: int):
     return _torna(f"/m/{marca_id}/comunitat", ok="Marcada com a feta")
 
 
-@router.get("/m/{marca_id}/clientes", response_class=HTMLResponse)
+@router.get("/m/{marca_id}/clientes")
+def m_clientes_antic(marca_id: str):
+    return RedirectResponse(f"/m/{marca_id}/clients", status_code=301)
+
+
+@router.get("/m/{marca_id}/clients", response_class=HTMLResponse)
 def m_clientes(request: Request, marca_id: str):
     a = acces(request, marca_id)
     con = _con(request)
     llista = marques.clientes(con, marca_id)
     ids = [marca_id]
     return _pagina(request, "marca_clientes.html", {**a, "clientes": llista, "perfils": marques.perfils_globals(con, ids),
-                                                    "r": marques.resum(con, marca_id)}, "clientes")
+                                                    "r": marques.resum(con, marca_id)}, "clients")
 
 
-@router.get("/m/{marca_id}/clientes/{cid}", response_class=HTMLResponse)
+@router.get("/m/{marca_id}/clients/{cid}", response_class=HTMLResponse)
 def m_clienta(request: Request, marca_id: str, cid: str):
     a = acces(request, marca_id)
     p = marques.perfil_clienta(_con(request), marca_id, cid)
     if p is None:
-        raise HTTPException(404, "Clienta desconeguda")
-    return _pagina(request, "marca_clienta.html", {**a, "pf": p}, "clientes")
+        raise HTTPException(404, "Client desconegut")
+    return _pagina(request, "marca_clienta.html", {**a, "pf": p}, "clients")
 
 
 @router.get("/m/{marca_id}/espai", response_class=HTMLResponse)
@@ -461,6 +466,198 @@ def m_imatge(request: Request, iid: int, marca_id: str | None = None):
             raise HTTPException(404, "Imatge no trobada")
         return Response(fila["dades"], media_type=fila["mime"], headers={"Cache-Control": "private, no-store"})
     return Response(fila["dades"], media_type=fila["mime"], headers={"Cache-Control": "public, max-age=86400"})
+
+
+# ---------------------------------------------------------------- Pàgines de cada disseny (v0.10)
+
+
+async def _fitxers(form, camp: str = "fitxers") -> list[tuple[str, bytes]]:
+    res = []
+    for f in form.getlist(camp):
+        if getattr(f, "filename", ""):
+            dades = await f.read(pagines.MAX_FITXER + 1)
+            if dades:
+                res.append((f.filename, dades))
+    return res
+
+
+@router.get("/m/{marca_id}/pagines", response_class=HTMLResponse)
+def m_pagines(request: Request, marca_id: str):
+    a = acces(request, marca_id)
+    con = _con(request)
+    return _pagina(request, "marca_pagines.html", {**a, "dissenys": pagines.estat_per_disseny(con, marca_id),
+                                                   "encarrecs": pagines.encarrecs(con, marca_id)}, "pagines")
+
+
+@router.get("/m/{marca_id}/pagines/{model_id}", response_class=HTMLResponse)
+def m_pagina_disseny(request: Request, marca_id: str, model_id: int):
+    a = acces(request, marca_id)
+    con = _con(request)
+    m = marques.model(con, marca_id, model_id)
+    if m is None:
+        raise HTTPException(404, "Disseny desconegut")
+    peces = con.execute("""SELECT token, numero FROM marca_peca WHERE marca_id = ? AND model_id = ?
+                           AND estat IN ('activa', 'venuda') ORDER BY numero""", (marca_id, model_id)).fetchall()
+    lnd = pagines.landing(con, marca_id, model_id)
+    propies = con.execute("""SELECT l.*, p.numero FROM marca_landing l JOIN marca_peca p ON p.token = l.token
+                             WHERE l.model_id = ? AND l.token IS NOT NULL ORDER BY p.numero""", (model_id,)).fetchall()
+    exemple = peces[0]["token"] if peces else None
+    return _pagina(request, "marca_pagina_disseny.html", {
+        **a, "m": m, "peces": peces, "landing": lnd, "propies": propies, "exemple": exemple,
+        "encarrecs": [pagines.encarrec(con, e["id"]) for e in pagines.encarrecs(con, marca_id, model_id)],
+        "max_mb": pagines.MAX_FITXER // (1024 * 1024), "max_fitxers": pagines.MAX_FITXERS}, "pagines")
+
+
+@router.post("/m/{marca_id}/pagines/{model_id}/envia")
+async def m_envia_material(request: Request, marca_id: str, model_id: int):
+    acces(request, marca_id)
+    f = await request.form()
+    try:
+        fitxers = await _fitxers(f)
+        pagines.nou_encarrec(_con(request), marca_id, model_id, f.get("text", ""), f.get("enllacos", ""),
+                             f.get("token") or None, fitxers)
+    except pagines.ErrorPagina as e:
+        return _torna(f"/m/{marca_id}/pagines/{model_id}", error=str(e))
+    return _torna(f"/m/{marca_id}/pagines/{model_id}",
+                  ok="Rebut! L'equip de Hebra prepara la pàgina i te l'ensenyarem aquí mateix.")
+
+
+@router.post("/m/{marca_id}/encarrecs/{eid}/afegeix")
+async def m_afegeix_material(request: Request, marca_id: str, eid: int):
+    acces(request, marca_id)
+    f = await request.form()
+    e = pagines.encarrec(_con(request), eid, marca_id)
+    if e is None:
+        raise HTTPException(404, "Enviament desconegut")
+    try:
+        n = pagines.afegeix_material(_con(request), marca_id, eid, await _fitxers(f))
+    except pagines.ErrorPagina as err:
+        return _torna(f"/m/{marca_id}/pagines/{e['model_id']}", error=str(err))
+    return _torna(f"/m/{marca_id}/pagines/{e['model_id']}", ok=f"{n} fitxers afegits")
+
+
+@router.get("/m/material/{mid}")
+def m_material(request: Request, mid: int, veure: int = 0):
+    """El material que envia la marca només el veuen la marca i Hebra."""
+    con = _con(request)
+    mt = pagines.material(con, mid)
+    if mt is None:
+        raise HTTPException(404, "Fitxer no trobat")
+    u = usuari_marca(request)
+    if not ((u is not None and u["marca_id"] == mt["marca_id"]) or admin_de_galeta(request)):
+        raise HTTPException(404, "Fitxer no trobat")
+    inline = veure and mt["mime"] in pagines.IMATGE_VISIBLE
+    disp = "inline" if inline else f"attachment; filename*=UTF-8''{quote(mt['nom'])}"
+    return Response(mt["dades"], media_type=mt["mime"] if inline else "application/octet-stream",
+                    headers={"Content-Disposition": disp, "Cache-Control": "private, no-store"})
+
+
+@router.get("/m/li/{iid}")
+def m_imatge_landing(request: Request, iid: int):
+    fila = pagines.imatge(_con(request), iid)
+    if fila is None:
+        raise HTTPException(404, "Imatge no trobada")
+    return Response(fila["dades"], media_type=fila["mime"], headers={"Cache-Control": "public, max-age=86400"})
+
+
+@router.get("/m/{marca_id}/pagines/{model_id}/veure", response_class=HTMLResponse)
+def m_previsualitza(request: Request, marca_id: str, model_id: int, token: str | None = None):
+    """Com queda la pàgina (també l'esborrany), amb els colors de la marca."""
+    a = acces(request, marca_id)
+    con = _con(request)
+    m = marques.model(con, marca_id, model_id)
+    if m is None:
+        raise HTTPException(404, "Disseny desconegut")
+    lnd = pagines.landing(con, marca_id, model_id, token)
+    if lnd is None:
+        raise HTTPException(404, "Encara no hi ha pàgina")
+    return _pagina(request, "pagina_vista.html", {**a, "m": m, "landing": lnd})
+
+
+def _cervell_ctx(request: Request, a: dict) -> dict:
+    con = _con(request)
+    return {"admin": a, "totes": con.execute("SELECT id, nom, prova FROM marca ORDER BY nom").fetchall(),
+            "per_fer": con.execute("SELECT COUNT(*) FROM marca_encarrec WHERE estat IN ('rebut', 'preparant')").fetchone()[0]}
+
+
+@router.get("/cervell/pagines", response_class=HTMLResponse)
+def cervell_pagines(request: Request, tots: int = 0):
+    a = nomes_admin(request)
+    con = _con(request)
+    llista = pagines.encarrecs(con, estats=None if tots else ("rebut", "preparant"))
+    return _pagina(request, "cervell_pagines.html", {**_cervell_ctx(request, a), "encarrecs": llista, "tots": tots})
+
+
+@router.get("/cervell/pagines/{eid}", response_class=HTMLResponse)
+def cervell_encarrec(request: Request, eid: int):
+    a = nomes_admin(request)
+    con = _con(request)
+    e = pagines.encarrec(con, eid)
+    if e is None:
+        raise HTTPException(404, "Encàrrec desconegut")
+    lnd = pagines.landing(con, e["marca_id"], e["model_id"], e["token"]) if e["model_id"] else None
+    if lnd is None and e["model_id"] and not e["token"]:
+        lnd = None
+    seccions = (lnd["seccions"] if lnd else []) + [{}] * (pagines.MAX_SECCIONS - len(lnd["seccions"] if lnd else []))
+    altres = [x for x in pagines.encarrecs(con, e["marca_id"], e["model_id"]) if x["id"] != eid]
+    return _pagina(request, "cervell_encarrec.html", {
+        **_cervell_ctx(request, a), "e": e, "landing": lnd, "seccions": seccions[:pagines.MAX_SECCIONS],
+        "altres": altres, "c_marca": marques.config(con, e["marca_id"]), "estats": pagines.ESTATS,
+        "fotos_material": [mt for mt in e["materials"] if mt["mime"].startswith("image/")]})
+
+
+@router.post("/cervell/pagines/{eid}/estat")
+def cervell_estat_encarrec(request: Request, eid: int, estat: str = Form(...), nota: str = Form("")):
+    nomes_admin(request)
+    try:
+        pagines.canvia_estat(_con(request), eid, estat, nota)
+    except pagines.ErrorPagina as e:
+        return _torna(f"/cervell/pagines/{eid}", error=str(e))
+    return _torna(f"/cervell/pagines/{eid}", ok="Estat desat")
+
+
+@router.post("/cervell/pagines/{eid}/pagina")
+async def cervell_desa_pagina(request: Request, eid: int):
+    """Desa (o publica) la pàgina d'aquest encàrrec: textos, portada, seccions i galeria."""
+    nomes_admin(request)
+    con = _con(request)
+    e = pagines.encarrec(con, eid)
+    if e is None or not e["model_id"]:
+        raise HTTPException(404, "Encàrrec desconegut")
+    f = await request.form()
+    mq = e["marca_id"]
+
+    async def una_foto(camp_fitxer: str, camp_material: str, camp_actual: str | None):
+        fitxer = f.get(camp_fitxer)
+        if fitxer is not None and getattr(fitxer, "filename", ""):
+            dades = await fitxer.read(pagines.MAX_FITXER + 1)
+            if dades:
+                return pagines.desa_imatge(con, mq, dades)
+        if f.get(camp_material):
+            return pagines.imatge_de_material(con, mq, int(f.get(camp_material)))
+        if camp_actual and f.get(camp_actual) and not f.get(camp_actual + "_treu"):
+            return int(f.get(camp_actual))
+        return None
+
+    try:
+        portada = await una_foto("portada", "portada_material", "portada_id")
+        seccions = []
+        for i in range(pagines.MAX_SECCIONS):
+            seccions.append({"titol": f.get(f"s{i}_titol", ""), "text": f.get(f"s{i}_text", ""),
+                             "imatge_id": await una_foto(f"s{i}_imatge", f"s{i}_material", f"s{i}_imatge_id")})
+        galeria = [int(x) for x in f.getlist("galeria_id") if x.isdigit() and x not in f.getlist("galeria_treu")]
+        for mid in f.getlist("galeria_material"):
+            galeria.append(pagines.imatge_de_material(con, mq, int(mid)))
+        for nom, dades in await _fitxers(f, "galeria"):
+            galeria.append(pagines.desa_imatge(con, mq, dades))
+        estat = "publicada" if f.get("accio") == "publica" else "esborrany"
+        pagines.desa_landing(con, mq, e["model_id"], e["token"], f.get("titol", ""), f.get("subtitol", ""),
+                             portada, seccions, galeria, estat, eid)
+        if estat == "esborrany" and e["estat"] == "rebut":
+            pagines.canvia_estat(con, eid, "preparant")
+    except (pagines.ErrorPagina, ValueError) as err:
+        return _torna(f"/cervell/pagines/{eid}", error=str(err))
+    return _torna(f"/cervell/pagines/{eid}", ok="Pàgina publicada a les peces" if estat == "publicada" else "Esborrany desat")
 
 
 # ---------------------------------------------------------------- Pàgina de la peça (clienta)
@@ -516,7 +713,8 @@ def pagina_peca(request: Request, token: str, v: str = "", ok: str = "", lang: s
     ctx.update({"idioma": idioma, "t": marques.textos(idioma)})
     if ctx["regal"] and nova_visita and not robot and not de_la_marca:
         marques.registra(con, p["marca_id"], "regal_vist", token=token, clienta_id=cid, visita=v)
-    ctx.update({"v": v, "ok": ok, "de_la_marca": de_la_marca, "error": request.query_params.get("error")})
+    ctx.update({"v": v, "ok": ok, "de_la_marca": de_la_marca, "error": request.query_params.get("error"),
+                "landing": pagines.landing_de_peca(con, p)})
     return plantilles.TemplateResponse(request, "peca.html", ctx)
 
 
@@ -702,8 +900,7 @@ def cervell(request: Request, prova: int = 0):
     eix = [m["nom"] for m in d["mesos"]]
     usuaris = con.execute("SELECT marca_id, correu, nom, actiu FROM marca_usuari ORDER BY marca_id, correu").fetchall()
     return _pagina(request, "cervell.html", {
-        "admin": a, "d": d, "prova": prova, "usuaris": usuaris,
-        "totes": con.execute("SELECT id, nom, prova FROM marca ORDER BY nom").fetchall(),
+        **_cervell_ctx(request, a), "d": d, "prova": prova, "usuaris": usuaris,
         "g_mesos": _grafic_linia("Totes les marques per mes", eix, [("Tocs", [m["tocs"] for m in d["mesos"]]),
                                                                     ("Persones", [m["persones"] for m in d["mesos"]])], amplada=720),
         "g_setmanes": _grafic_barres("% de tocs per setmana després de la venda (setmana 1 = 100)",
@@ -711,11 +908,31 @@ def cervell(request: Request, prova: int = 0):
     })
 
 
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@router.get("/cervell/exporta.xlsx")
+def cervell_exporta_xlsx(request: Request, prova: int = 0):
+    nomes_admin(request)
+    dades = exporta_marques.llibre(_con(request), amb_prova=bool(prova))
+    return Response(dades, media_type=XLSX,
+                    headers={"Content-Disposition": f'attachment; filename="Hebra - totes les marques - {temps.ara()[:10]}.xlsx"'})
+
+
+@router.get("/m/{marca_id}/exporta.xlsx")
+def m_exporta_xlsx(request: Request, marca_id: str):
+    a = acces(request, marca_id)
+    dades = exporta_marques.llibre(_con(request), [marca_id])
+    return Response(dades, media_type=XLSX, headers={
+        "Content-Disposition": f'attachment; filename="{a["marca"]["nom"]} - dades - {temps.ara()[:10]}.xlsx"'})
+
+
 @router.get("/cervell/exporta.csv")
 def cervell_exporta(request: Request, prova: int = 0):
+    """Dades en brut per a anàlisi (separador «;» i accents correctes a Excel)."""
     nomes_admin(request)
-    return Response(marques.exporta_csv(_con(request), bool(prova)), media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="hebra-cervell-{temps.ara()[:10]}.csv"'})
+    return Response("\ufeff" + marques.exporta_csv(_con(request), bool(prova)), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="hebra-dades-brutes-{temps.ara()[:10]}.csv"'})
 
 
 @router.post("/cervell/marca")

@@ -2,7 +2,8 @@
 {% block titol %}Històric{% endblock %}
 {% block cos %}
 <header class="mq-cap"><h1>Històric per mes</h1>
-  <p>{% for n in (6, 12, 24) %}<a href="?mesos={{ n }}" class="mq-pill" {% if mesos == n %}aria-current="true"{% endif %}>{{ n }} mesos</a> {% endfor %}</p></header>
+  <p>{% for n in (6, 12, 24) %}<a href="?mesos={{ n }}" class="mq-pill" {% if mesos == n %}aria-current="true"{% endif %}>{{ n }} mesos</a> {% endfor %}
+  <a href="/m/{{ marca.id }}/exporta.xlsx" class="mq-boto mq-sec">Baixa-ho en Excel</a></p></header>
 
 <section class="mq-bloc">
   <div class="mq-taula-caixa"><table class="mq-taula">
@@ -21,10 +22,10 @@
     <h2>Les més fidels: fotos proposades per mes</h2>
     {% if fidels %}
     <div class="mq-taula-caixa"><table class="mq-taula mq-petita">
-      <thead><tr><th scope="col">Clienta</th>{% for m in ms[-6:] %}<th scope="col" class="n">{{ m|nom_mes }}</th>{% endfor %}<th scope="col" class="n">Total</th></tr></thead>
-      <tbody>{% for f in fidels %}<tr><th scope="row"><a href="/m/{{ marca.id }}/clientes/{{ f.id }}">{{ f.alies or f.codi }}</a></th>{% for n in f.mesos[-6:] %}<td class="n">{{ n or '' }}</td>{% endfor %}<td class="n"><b>{{ f.total }}</b></td></tr>{% endfor %}</tbody>
+      <thead><tr><th scope="col">Client</th>{% for m in ms[-6:] %}<th scope="col" class="n">{{ m|nom_mes }}</th>{% endfor %}<th scope="col" class="n">Total</th></tr></thead>
+      <tbody>{% for f in fidels %}<tr><th scope="row"><a href="/m/{{ marca.id }}/clients/{{ f.id }}">{{ f.alies or f.codi }}</a></th>{% for n in f.mesos[-6:] %}<td class="n">{{ n or '' }}</td>{% endfor %}<td class="n"><b>{{ f.total }}</b></td></tr>{% endfor %}</tbody>
     </table></div>
-    {% else %}<p class="mq-buit">Encara cap clienta ha proposat fotos.</p>{% endif %}
+    {% else %}<p class="mq-buit">Encara cap client ha proposat fotos.</p>{% endif %}
   </section>
 </div>
 {% endblock %}
