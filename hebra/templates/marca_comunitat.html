@@ -1,16 +1,16 @@
 {% extends "marca_base.html" %}
 {% block titol %}Comunitat{% endblock %}
 {% block cos %}
-<header class="mq-cap"><h1>Comunitat</h1><p>El que diuen i comparteixen les vostres clientes</p></header>
+<header class="mq-cap"><h1>Comunitat</h1><p>El que diuen i comparteixen els vostres clients</p></header>
 
 <section class="mq-bloc">
   <h2>Fotos per aprovar <small>{{ fotos.pendent|length }}</small></h2>
-  <p class="mq-sub">Quan les aproves, surten a la pàgina de la peça perquè les vegin altres clientes. Les pots compartir al vostre Instagram.</p>
+  <p class="mq-sub">Quan les aproves, surten a la pàgina de la peça perquè les vegin altres clients. Les pots compartir al vostre Instagram.</p>
   {% if fotos.pendent %}
   <ul class="mq-fotos">
     {% for f in fotos.pendent %}
     <li>
-      <img src="/m/img/{{ f.id }}" alt="Foto proposada per una clienta" loading="lazy">
+      <img src="/m/img/{{ f.id }}" alt="Foto proposada per un client" loading="lazy">
       <small>{{ f.model or '' }}{% if f.text %} · «{{ f.text }}»{% endif %}</small>
       <div class="mq-dos-botons">
         <form method="post" action="/m/{{ marca.id }}/fotos/{{ f.id }}"><input type="hidden" name="estat" value="aprovada"><button type="submit" class="mq-boto">Aprova</button></form>
@@ -46,7 +46,7 @@
 <section class="mq-bloc">
   <h2>Fotos publicades <small>{{ fotos.aprovada|length }}</small></h2>
   {% if fotos.aprovada %}
-  <ul class="mq-fotos mq-fotos-petites">{% for f in fotos.aprovada %}<li><img src="/m/img/{{ f.id }}" alt="Foto d'una clienta" loading="lazy"><small>{{ f.model or '' }}</small></li>{% endfor %}</ul>
+  <ul class="mq-fotos mq-fotos-petites">{% for f in fotos.aprovada %}<li><img src="/m/img/{{ f.id }}" alt="Foto d'un client" loading="lazy"><small>{{ f.model or '' }}</small></li>{% endfor %}</ul>
   {% else %}<p class="mq-buit">Encara cap.</p>{% endif %}
 </section>
 {% endblock %}

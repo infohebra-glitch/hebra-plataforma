@@ -1,0 +1,13 @@
+{# La pàgina feta per Hebra per a un disseny o una peça. S'inclou a dalt de la pàgina de la peça. #}
+<article class="ld">
+  {% if landing.portada_id %}<figure class="ld-portada"><img src="/m/li/{{ landing.portada_id }}" alt="{{ landing.titol }}"></figure>{% endif %}
+  {% if landing.titol %}<h1 class="ld-titol">{{ landing.titol }}</h1>{% endif %}
+  {% if landing.subtitol %}<p class="ld-sub">{{ landing.subtitol }}</p>{% endif %}
+  {% for s in landing.seccions %}
+  <section class="ld-seccio{% if s.imatge_id %} ld-amb-foto{% endif %}{% if loop.index is even %} ld-invers{% endif %}">
+    {% if s.imatge_id %}<img src="/m/li/{{ s.imatge_id }}" alt="{{ s.titol }}" loading="lazy">{% endif %}
+    <div>{% if s.titol %}<h2>{{ s.titol }}</h2>{% endif %}{% for par in (s.text or '').split('\n') if par.strip() %}<p>{{ par }}</p>{% endfor %}</div>
+  </section>
+  {% endfor %}
+  {% if landing.galeria %}<div class="ld-galeria">{% for g in landing.galeria %}<img src="/m/li/{{ g }}" alt="" loading="lazy">{% endfor %}</div>{% endif %}
+</article>

@@ -1,0 +1,71 @@
+{% extends "marca_base.html" %}
+{% block titol %}{{ m.nom }} · Pàgina{% endblock %}
+{% block cos %}
+<header class="mq-cap"><p><a href="/m/{{ marca.id }}/pagines" class="mq-enllac">← Pàgines</a></p>
+  <h1>{{ m.nom }}</h1><p>{{ m.colleccio }} · la pàgina que veuen els clients en tocar l'etiqueta</p></header>
+
+<div class="mq-dues mq-dues-pagina">
+<section class="mq-bloc">
+  <h2>Envia'ns el material</h2>
+  <p class="mq-sub">Com més ens expliqueu, millor quedarà. Podeu enviar tantes vegades com vulgueu.</p>
+  <form method="post" action="/m/{{ marca.id }}/pagines/{{ m.id }}/envia" enctype="multipart/form-data" class="mq-form">
+    <label>Què vols que expliqui la pàgina?
+      <textarea name="text" rows="7" maxlength="6000" placeholder="La història del disseny, com es va fer, a qui va dedicat, el to (proper, elegant, divertit...), què no pot faltar, quines fotos van primer..."></textarea></label>
+    <label class="mq-pujada-gran">Fotos, vídeos i documents
+      <input type="file" name="fitxers" multiple accept="image/*,video/mp4,video/quicktime,video/webm,application/pdf,.doc,.docx,.ppt,.pptx,.key,.pages,.zip,.heic">
+      <small>Fins a {{ max_fitxers }} fitxers de {{ max_mb }} MB cadascun. Fotos de producte, de detall, de gent portant-lo, logos, catàlegs...</small></label>
+    <label>Enllaços (vídeos llargs, Drive, WeTransfer, Instagram...)
+      <textarea name="enllacos" rows="2" maxlength="2000" placeholder="Un enllaç per línia"></textarea></label>
+    {% if peces %}
+    <label>Per a quines peces?
+      <select name="token"><option value="">Totes les peces d'aquest disseny</option>
+        {% for p in peces %}<option value="{{ p.token }}">Només la peça {{ p.numero or p.token }}</option>{% endfor %}</select>
+      <small>Si una peça és especial (un encàrrec, una peça única), pot tenir la seva pròpia pàgina.</small></label>
+    {% endif %}
+    <button type="submit" class="mq-boto mq-gran">Envia-ho a Hebra</button>
+  </form>
+</section>
+
+<section class="mq-bloc">
+  <h2>La pàgina</h2>
+  {% if landing %}
+    <p><span class="mq-ins mq-i-{{ 'publicada' if landing.estat == 'publicada' else 'preparant' }}">{{ 'Publicada a totes les peces' if landing.estat == 'publicada' else 'En preparació' }}</span></p>
+    <div class="mq-mini-pagina">
+      {% if landing.portada_id %}<img src="/m/li/{{ landing.portada_id }}" alt="">{% endif %}
+      <strong>{{ landing.titol }}</strong><p>{{ landing.subtitol }}</p>
+    </div>
+    <div class="mq-accions"><a href="/m/{{ marca.id }}/pagines/{{ m.id }}/veure" class="mq-boto mq-sec">Mira-la sencera</a>
+      {% if exemple and landing.estat == 'publicada' %}<a href="/t/{{ exemple }}" class="mq-enllac">Obre una peça</a>{% endif %}</div>
+  {% else %}
+    <p class="mq-buit">{% if encarrecs %}Ja ho tenim. L'estem preparant i us avisarem quan estigui publicada.{% else %}Encara no hi ha pàgina. Envia'ns el material i la preparem.{% endif %}</p>
+  {% endif %}
+  {% if propies %}
+  <h3>Peces amb pàgina pròpia</h3>
+  <ul class="mq-llista">{% for l in propies %}<li>Peça {{ l.numero }} · {{ 'publicada' if l.estat == 'publicada' else 'en preparació' }} <a href="/m/{{ marca.id }}/pagines/{{ m.id }}/veure?token={{ l.token }}" class="mq-enllac">Mira-la</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+</div>
+
+{% if encarrecs %}
+<section class="mq-bloc">
+  <h2>Enviaments</h2>
+  {% for e in encarrecs %}
+  <article class="mq-encarrec">
+    <header><strong>{{ e.creat[8:10] }}/{{ e.creat[5:7] }}/{{ e.creat[:4] }}</strong> · {% if e.token %}Peça {{ e.numero }}{% else %}Totes les peces{% endif %}
+      <span class="mq-ins mq-i-{{ e.estat }}">{{ e.estat_nom }}</span></header>
+    {% if e.nota_hebra %}<p class="mq-nota-hebra"><b>Hebra:</b> {{ e.nota_hebra }}</p>{% endif %}
+    {% for par in (e.text or '').split('\n') if par.strip() %}<p>{{ par }}</p>{% endfor %}
+    {% if e.enllacos %}<ul class="mq-llista">{% for l in e.enllacos.split('\n') if l.strip() %}<li>{% if l.strip().startswith('https://') %}<a href="{{ l.strip() }}" rel="noopener noreferrer" target="_blank">{{ l.strip() }}</a>{% else %}{{ l }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% if e.materials %}<ul class="mq-material">{% for mt in e.materials %}<li>
+      {% if mt.imatge %}<a href="/m/material/{{ mt.id }}?veure=1" target="_blank"><img src="/m/material/{{ mt.id }}?veure=1" alt="{{ mt.nom }}" loading="lazy"></a>{% else %}<a href="/m/material/{{ mt.id }}" class="mq-fitxer"><span>{{ mt.nom.rsplit('.', 1)[-1]|upper }}</span></a>{% endif %}
+      <small>{{ mt.nom }}</small></li>{% endfor %}</ul>{% endif %}
+    {% if e.estat in ('rebut', 'preparant') %}
+    <form method="post" action="/m/{{ marca.id }}/encarrecs/{{ e.id }}/afegeix" enctype="multipart/form-data" class="mq-form mq-en-linia">
+      <input type="file" name="fitxers" multiple aria-label="Afegeix més fitxers">
+      <button type="submit" class="mq-boto mq-sec">Afegeix més fitxers</button>
+    </form>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,7 +1,7 @@
 {% extends "marca_base.html" %}
-{% block titol %}Clientes{% endblock %}
+{% block titol %}Clients{% endblock %}
 {% block cos %}
-<header class="mq-cap"><h1>Clientes</h1><p>{{ r.persones }} clientes s'han deixat recordar · {{ r.pct_perfil if r.pct_perfil is not none else 0 }} % hi han posat edat o zona</p></header>
+<header class="mq-cap"><h1>Clients</h1><p>{{ r.persones }} clients s'han deixat recordar · {{ r.pct_perfil if r.pct_perfil is not none else 0 }} % hi han posat edat o zona</p></header>
 
 <div class="mq-tres">
   {% for titol, camp in (("Edat", "franja_edat"), ("Gènere", "genere"), ("Zona", "zona")) %}
@@ -19,13 +19,13 @@
   <p class="mq-sub">Ordenades per fidelitat (fotos, tocs i peces diferents). No hi ha noms reals: només el nom que elles volen posar-se.</p>
   {% if clientes %}
   <div class="mq-taula-caixa"><table class="mq-taula">
-    <thead><tr><th scope="col">Clienta</th><th scope="col" class="n">Tocs</th><th scope="col" class="n">Peces</th><th scope="col" class="n">Fotos</th><th scope="col" class="mq-desk-c">Edat</th><th scope="col" class="mq-desk-c">Zona</th><th scope="col" class="mq-desk-c">Últim toc</th></tr></thead>
+    <thead><tr><th scope="col">Client</th><th scope="col" class="n">Tocs</th><th scope="col" class="n">Peces</th><th scope="col" class="n">Fotos</th><th scope="col" class="mq-desk-c">Edat</th><th scope="col" class="mq-desk-c">Zona</th><th scope="col" class="mq-desk-c">Últim toc</th></tr></thead>
     <tbody>{% for x in clientes %}<tr>
-      <th scope="row"><a href="/m/{{ marca.id }}/clientes/{{ x.id }}">{{ x.alies or x.codi }}</a></th>
+      <th scope="row"><a href="/m/{{ marca.id }}/clients/{{ x.id }}">{{ x.alies or x.codi }}</a></th>
       <td class="n">{{ x.tocs }}</td><td class="n">{{ x.peces }}</td><td class="n">{{ x.fotos }}{% if x.fotos_ok %} <small>({{ x.fotos_ok }} ok)</small>{% endif %}</td>
       <td class="mq-desk-c">{{ x.franja_edat or '—' }}</td><td class="mq-desk-c">{{ x.zona or '—' }}</td><td class="mq-desk-c">{{ (x.darrer or '')[:10] or '—' }}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
-  {% else %}<p class="mq-buit">Quan una clienta voti, pugi una foto o es deixi recordar, apareixerà aquí.</p>{% endif %}
+  {% else %}<p class="mq-buit">Quan un client voti, pugi una foto o es deixi recordar, apareixerà aquí.</p>{% endif %}
 </section>
 {% endblock %}

@@ -1,0 +1,20 @@
+{% extends "cervell_base.html" %}
+{% block titol %}Pàgines per fer{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>Pàgines per fer</h1>
+  <p>El que han enviat les marques per a la pàgina de cada disseny. Les marques veuen l'estat al seu espai.
+  {% if tots %}<a href="/cervell/pagines" class="mq-pill">Només les pendents</a>{% else %}<a href="/cervell/pagines?tots=1" class="mq-pill">Mostra-les totes</a>{% endif %}</p></header>
+<section class="mq-bloc">
+  {% if encarrecs %}
+  <div class="mq-taula-caixa"><table class="mq-taula">
+    <thead><tr><th scope="col">Marca</th><th scope="col">Disseny</th><th scope="col">Per a</th><th scope="col" class="n">Fitxers</th><th scope="col">Estat</th><th scope="col">Rebut</th><th></th></tr></thead>
+    <tbody>{% for e in encarrecs %}<tr>
+      <td>{{ e.marca_nom }}{% if e.prova %} (prova){% endif %}</td><th scope="row">{{ e.model_nom }}</th>
+      <td>{% if e.token %}Peça {{ e.numero or '' }}{% else %}Totes les peces{% endif %}</td><td class="n">{{ e.n_fitxers }}</td>
+      <td><span class="mq-ins mq-i-{{ e.estat }}">{{ e.estat_nom }}</span></td>
+      <td>{{ e.creat[8:10] }}/{{ e.creat[5:7] }} {{ e.creat[11:16] }}</td>
+      <td><a href="/cervell/pagines/{{ e.id }}" class="mq-boto mq-sec">Obre</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="mq-buit">No hi ha res pendent. Quan una marca enviï material, sortirà aquí.</p>{% endif %}
+</section>
+{% endblock %}

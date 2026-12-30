@@ -9,7 +9,7 @@
   <script src="/static/marques.js" defer></script>
 </head>
 <body class="pc" style="--mq: {{ c.colors.principal }}; --pc-fons: {{ c.colors.fons }}; --pc-text: {{ c.colors.text }};">
-<main class="pc-main" id="pagina" data-token="{{ p.token }}" data-v="{{ v }}">
+<main class="pc-main{% if landing %} pc-ample{% endif %}" id="pagina" data-token="{{ p.token }}" data-v="{{ v }}">
   {% set q = '?lang=' ~ idioma %}
   <header class="pc-cap">
     {% if c.logo_id %}<img src="/m/img/{{ c.logo_id }}" alt="{{ marca.nom }}" class="pc-logo">{% else %}<span class="pc-nom">{{ marca.nom }}</span>{% endif %}
@@ -19,12 +19,17 @@
   {% if error %}<p class="pc-avis pc-err" role="alert">{{ error }}</p>{% endif %}
   {% if ok and ok not in ('activada',) %}<p class="pc-avis pc-ok" role="status">{{ t.gracies }}</p>{% endif %}
 
+  {% if landing %}
+  {% include "_landing.html" %}
+  {% if c.blocs.numero and p.numero %}<p class="pc-numero-sol">{{ t.peca }} {{ p.numero }}{% if p.unitats %} {{ t.de }} {{ p.unitats }}{% endif %}</p>{% endif %}
+  {% else %}
   <div class="pc-heroi">
     {% if p.imatge_id %}<img src="/m/img/{{ p.imatge_id }}" alt="{{ p.model_nom }}" class="pc-foto">{% else %}<div class="pc-foto pc-foto-buida" aria-hidden="true"></div>{% endif %}
     {% if c.blocs.numero and p.numero %}<span class="pc-numero">{{ t.peca }} {{ p.numero }}{% if p.unitats %} {{ t.de }} {{ p.unitats }}{% endif %}</span>{% endif %}
   </div>
   <h1 class="pc-titol">{{ p.model_nom or marca.nom }}</h1>
   <p class="pc-sub">{{ p.colleccio }}{% if p.colleccio and c.eslogan %} · {% endif %}{{ c.eslogan }}</p>
+  {% endif %}
 
   {% for b in c.ordre if c.blocs.get(b) %}
   {% if b == 'regal' %}

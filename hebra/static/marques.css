@@ -224,3 +224,76 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pc-peu strong { color: #14457D; }
 .pc-enllac { background: none; border: 0; text-decoration: underline; cursor: pointer; font-size: 13px; padding: 10px; color: inherit; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* v0.10: pàgina pròpia de cada disseny ------------------------------------------------------ */
+.mq-ins { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #ECEBEA; color: #3D3A38; white-space: nowrap; vertical-align: middle; }
+.mq-i-rebut { background: #FFF1D6; color: #7A4B00; }
+.mq-i-preparant { background: #E4ECF7; color: #14457D; }
+.mq-i-publicada, .mq-i-publicat { background: #E2F2E7; color: #1E6B3A; }
+.mq-i-arxivat, .mq-i-cap { background: #F0EFEE; color: var(--suau); }
+.mq-passos-3 { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 16px; }
+.mq-passos-3 li { background: #fff; border: 1px solid var(--linia); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
+.mq-passos-3 b { flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--mq); color: #fff; display: grid; place-items: center; font-size: 14px; }
+.mq-pagines li { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.mq-pagines li .mq-boto { grid-column: 1 / -1; }
+.mq-pagines img, .mq-pagines .mq-foto-buida { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
+.mq-pujada-gran input[type=file] { border: 2px dashed color-mix(in srgb, var(--mq) 45%, #fff); border-radius: 14px; padding: 22px 14px; background: color-mix(in srgb, var(--mq) 5%, #fff); width: 100%; cursor: pointer; }
+.mq-pujada-gran small, .mq-form label small { color: var(--suau); font-size: 12.5px; font-weight: 400; }
+.mq-mini-pagina { border: 1px solid var(--linia); border-radius: 14px; overflow: hidden; margin: 10px 0 14px; }
+.mq-mini-pagina img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+.mq-mini-pagina strong { display: block; padding: 12px 14px 0; font-size: 17px; }
+.mq-mini-pagina p { padding: 4px 14px 14px; margin: 0; color: var(--suau); font-size: 14px; }
+.mq-encarrec { border-top: 1px solid var(--linia); padding: 14px 0; }
+.mq-encarrec:first-of-type { border-top: 0; }
+.mq-encarrec header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+.mq-encarrec p { margin: 8px 0; font-size: 14.5px; line-height: 1.5; }
+.mq-nota-hebra { background: #F2F6FB; border-left: 3px solid #14457D; padding: 8px 12px; border-radius: 6px; }
+.mq-material { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.mq-material li { display: grid; gap: 4px; min-width: 0; }
+.mq-material img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; display: block; border: 1px solid var(--linia); }
+.mq-material small { font-size: 11.5px; color: var(--suau); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mq-fitxer { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--linia); background: #F5F4F3; display: grid; place-items: center; text-decoration: none; color: #3D3A38; font-weight: 700; font-size: 13px; }
+.mq-tria label { position: relative; display: block; cursor: pointer; }
+.mq-tria input { position: absolute; top: 6px; left: 6px; width: 20px; height: 20px; }
+.mq-tria input:checked + img { outline: 3px solid var(--mq); outline-offset: -3px; }
+.mq-en-linia { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.mq-editor fieldset, .mq-ed-seccio { border: 1px solid var(--linia); border-radius: 14px; padding: 12px 14px; margin: 0; display: grid; gap: 10px; }
+.mq-editor legend { font-weight: 600; padding: 0 6px; }
+.mq-ed-seccio summary { font-weight: 600; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.mq-ed-foto { display: grid; gap: 8px; }
+.mq-ed-foto > img { max-width: 220px; border-radius: 10px; border: 1px solid var(--linia); }
+.mq-cap h1 small { font-weight: 500; color: var(--suau); font-size: 0.6em; }
+@media (min-width: 900px) {
+  .mq-passos-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mq-pagines li { grid-template-columns: 56px minmax(0, 1fr) auto auto; }
+  .mq-pagines li .mq-boto { grid-column: auto; }
+  .mq-dues-pagina { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* La pàgina feta (a dalt de la pàgina de la peça) */
+.ld { margin-bottom: 18px; }
+.ld-portada { margin: 0 0 18px; }
+.ld-portada img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 22px; display: block; }
+.ld-titol { font-size: clamp(28px, 7vw, 40px); line-height: 1.08; letter-spacing: -0.01em; margin: 0 0 10px; }
+.ld-sub { font-size: 17px; line-height: 1.5; margin: 0 0 22px; opacity: 0.85; }
+.ld-seccio { margin: 0 0 22px; display: grid; gap: 14px; }
+.ld-seccio img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px; display: block; }
+.ld-seccio h2 { font-size: 21px; margin: 0 0 6px; color: var(--mq); }
+.ld-seccio p { margin: 0 0 10px; line-height: 1.6; font-size: 16px; }
+.ld-galeria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 22px; }
+.ld-galeria img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; display: block; }
+.ld-galeria img:first-child:nth-last-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+.pc-numero-sol { display: inline-block; font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--mq); margin: 0 0 18px; }
+@media (min-width: 960px) {
+  .ld-portada img { aspect-ratio: 16 / 9; }
+  .ld-amb-foto { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 28px; }
+  .ld-invers img { order: 2; }
+  .ld-galeria { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-galeria img:first-child:nth-last-child(odd) { grid-column: auto; aspect-ratio: 4 / 5; }
+  .ld-portada img { object-position: center 30%; }
+}
+@media (min-width: 960px) {
+  .pc-ample { max-width: 1000px; padding-left: 32px; padding-right: 32px; }
+  .pc-ample > :not(.ld):not(.pc-cap):not(.pc-avis) { max-width: 620px; margin-left: auto; margin-right: auto; }
+  .pc-ample > .pc-numero-sol { display: table; }
+}

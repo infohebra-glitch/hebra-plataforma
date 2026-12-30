@@ -11,11 +11,12 @@
     <div class="mq-marca"><span class="mq-inicial" aria-hidden="true">H</span><div><strong>Hebra</strong><span>El cervell · {{ admin.nom }}</span></div></div>
     <nav class="mq-nav">
       <a href="#resum" aria-current="page">Totes les marques</a>
+      <a href="/cervell/pagines">Pàgines per fer{% if per_fer %} ({{ per_fer }}){% endif %}</a>
       {% for m in totes %}<a href="/m/{{ m.id }}/">{{ m.nom }}{% if m.prova %} (prova){% endif %}</a>{% endfor %}
       <a href="#qualitat">Qualitat de les dades</a>
-      <a href="#perfils">Clientes</a>
+      <a href="#perfils">Clients</a>
       <a href="#gestio">Espais i accessos</a>
-      <a href="/cervell/exporta.csv{% if prova %}?prova=1{% endif %}">Exporta (CSV)</a>
+      <a href="/cervell/exporta.xlsx{% if prova %}?prova=1{% endif %}">Exporta a Excel</a>
       <a href="/app/">Tauler de botigues</a>
     </nav>
   </aside>
@@ -31,7 +32,7 @@
       <div class="mq-kpi"><b>{{ d.global.actives|num }}</b><span>peces amb NFC activades</span></div>
       <div class="mq-kpi"><b>{{ d.pct_tocades if d.pct_tocades is not none else '–' }} %</b><span>peces tocades alguna vegada</span></div>
       <div class="mq-kpi"><b>{{ d.global.tocs_total|num }}</b><span>tocs en total</span></div>
-      <div class="mq-kpi"><b>{{ d.global.persones|num }}</b><span>clientes que es deixen recordar</span></div>
+      <div class="mq-kpi"><b>{{ d.global.persones|num }}</b><span>clients que es deixen recordar</span></div>
       <div class="mq-kpi"><b>{{ d.pct_perfil if d.pct_perfil is not none else '–' }} %</b><span>d'elles deixen edat o zona</span></div>
       <div class="mq-kpi"><b>{{ d.global.fotos_aprovades|num }}</b><span>fotos publicades</span></div>
       <div class="mq-kpi"><b>{{ d.global.venudes|num }}</b><span>peces venudes</span></div>
@@ -62,7 +63,7 @@
       <section class="mq-bloc" id="qualitat"><h2>Qualitat de les dades</h2>
         <ul class="mq-llista">
           <li>Esdeveniments guardats <b>{{ d.qualitat.events|default(0)|num }}</b></li>
-          <li>Tocs sense clienta identificada <b>{{ d.qualitat.tocs_sense_persona|default(0)|num }}</b></li>
+          <li>Tocs sense client identificat <b>{{ d.qualitat.tocs_sense_persona|default(0)|num }}</b></li>
           <li>Tocs de la mateixa marca (proves) <b>no es guarden</b></li>
           <li>Fotos per revisar <b>{{ d.qualitat.fotos_pendents|default(0) }}</b></li>
           <li>Fotos rebutjades per la marca <b>{{ d.qualitat.fotos_rebutjades|default(0) }}</b></li>
@@ -70,7 +71,7 @@
           <li{% if d.qualitat.activades_sense_model %} class="mq-alerta"{% endif %}>Peces activades sense model <b>{{ d.qualitat.activades_sense_model|default(0) }}</b></li>
           <li>Menors de 14 anys <b>no es guarden</b></li>
         </ul></section>
-      <section class="mq-bloc" id="perfils"><h2>Clientes de totes les marques</h2>
+      <section class="mq-bloc" id="perfils"><h2>Clients de totes les marques</h2>
         {% for titol, camp in (("Edat", "franja_edat"), ("Gènere", "genere"), ("Zona", "zona")) %}
         {% set files = d.perfils[camp] %}{% if files %}{% set tot = files|sum(attribute='1') %}
         <h3>{{ titol }}</h3><ul class="mq-barres">{% for v, n in files %}<li><span>{{ v }}</span><span class="mq-barra"><i style="width: {{ (100 * n / tot)|round|int }}%"></i></span><b>{{ (100 * n / tot)|round|int }} %</b></li>{% endfor %}</ul>{% endif %}

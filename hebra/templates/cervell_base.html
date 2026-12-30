@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+  <title>{% block titol %}Cervell{% endblock %} · Hebra</title>
+  <link rel="stylesheet" href="/static/marques.css">
+  <script src="/static/marques.js" defer></script>
+</head>
+<body class="mq cv" style="--mq: #14457D;">
+<div class="mq-app">
+  <aside class="mq-menu cv-menu" aria-label="Menú">
+    <div class="mq-marca"><span class="mq-inicial" aria-hidden="true">H</span><div><strong>Hebra</strong><span>El cervell · {{ admin.nom }}</span></div></div>
+    <nav class="mq-nav">
+      <a href="/cervell/">Totes les marques</a>
+      <a href="/cervell/pagines" {% if seccio == 'pagines' %}aria-current="page"{% endif %}>Pàgines per fer{% if per_fer %} ({{ per_fer }}){% endif %}</a>
+      {% for m in totes %}<a href="/m/{{ m.id }}/">{{ m.nom }}{% if m.prova %} (prova){% endif %}</a>{% endfor %}
+      <a href="/cervell/exporta.xlsx">Exporta a Excel</a>
+      <a href="/app/">Tauler de botigues</a>
+    </nav>
+  </aside>
+  <main class="mq-main">
+    {% if missatge %}<p class="mq-avis mq-ok" role="status">{{ missatge }}</p>{% endif %}
+    {% if error %}<p class="mq-avis mq-err" role="alert">{{ error }}</p>{% endif %}
+    {% block cos %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

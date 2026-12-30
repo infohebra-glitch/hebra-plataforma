@@ -16,7 +16,7 @@
       <div><strong>{{ marca.nom }}</strong><span>{{ nom }}{% if admin %} · Hebra{% endif %}</span></div>
     </div>
     <nav class="mq-nav">
-      {% set items = [("resum", "", "Resum"), ("peces", "peces", "Peces"), ("activar", "activar", "Activar"), ("comunitat", "comunitat", "Comunitat"), ("clientes", "clientes", "Clientes"), ("historic", "historic", "Històric"), ("espai", "espai", "El meu espai")] %}
+      {% set items = [("resum", "", "Resum"), ("peces", "peces", "Peces"), ("pagines", "pagines", "Pàgines"), ("activar", "activar", "Activar"), ("comunitat", "comunitat", "Comunitat"), ("clients", "clients", "Clients"), ("historic", "historic", "Històric"), ("espai", "espai", "El meu espai")] %}
       {% for clau, ruta, text in items %}
       <a href="/m/{{ marca.id }}/{{ ruta }}" {% if seccio == clau %}aria-current="page"{% endif %}>{{ text }}</a>
       {% endfor %}

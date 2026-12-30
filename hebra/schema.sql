@@ -598,3 +598,58 @@ CREATE TABLE IF NOT EXISTS marca_entrada (
     estat       TEXT NOT NULL DEFAULT 'oberta',
     ts          TEXT NOT NULL
 );
+
+-- ============================================================ v0.10: pàgina pròpia de cada disseny
+-- La marca envia què vol explicar i tot el material (fotos, vídeos, PDF, enllaços); l'equip de Hebra
+-- prepara la pàgina i la publica a totes les peces d'aquell disseny, o a una peça concreta.
+CREATE TABLE IF NOT EXISTS marca_encarrec (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    model_id    INTEGER REFERENCES marca_model(id),
+    token       TEXT,                        -- si és per a una peça concreta
+    text        TEXT NOT NULL,               -- què vol que expliqui la pàgina
+    enllacos    TEXT,                        -- vídeos llargs, Drive, WeTransfer...
+    estat       TEXT NOT NULL DEFAULT 'rebut' CHECK (estat IN ('rebut', 'preparant', 'publicat', 'arxivat')),
+    nota_hebra  TEXT,                        -- missatge de l'equip de Hebra a la marca
+    creat       TEXT NOT NULL,
+    actualitzat TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_marca_encarrec ON marca_encarrec(marca_id, estat);
+
+CREATE TABLE IF NOT EXISTS marca_material (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    encarrec_id INTEGER NOT NULL REFERENCES marca_encarrec(id),
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    nom         TEXT NOT NULL,
+    mime        TEXT NOT NULL,
+    mida        INTEGER NOT NULL,
+    dades       BLOB NOT NULL,
+    ts          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_marca_material ON marca_material(encarrec_id);
+
+-- La pàgina feta: per a un disseny (totes les seves peces) o per a una peça (té prioritat).
+CREATE TABLE IF NOT EXISTS marca_landing (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    model_id    INTEGER REFERENCES marca_model(id),
+    token       TEXT,
+    titol       TEXT NOT NULL DEFAULT '',
+    subtitol    TEXT NOT NULL DEFAULT '',
+    portada_id  INTEGER,
+    seccions    TEXT NOT NULL DEFAULT '[]',  -- [{"titol", "text", "imatge_id"}]
+    galeria     TEXT NOT NULL DEFAULT '[]',  -- [imatge_id, ...]
+    estat       TEXT NOT NULL DEFAULT 'esborrany' CHECK (estat IN ('esborrany', 'publicada')),
+    encarrec_id INTEGER REFERENCES marca_encarrec(id),
+    actualitzada TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_marca_landing_model ON marca_landing(model_id) WHERE token IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_marca_landing_token ON marca_landing(token) WHERE token IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS marca_landing_imatge (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    marca_id    TEXT NOT NULL REFERENCES marca(id),
+    dades       BLOB NOT NULL,
+    mime        TEXT NOT NULL,
+    ts          TEXT NOT NULL
+);
