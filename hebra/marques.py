@@ -863,7 +863,11 @@ def omple_prova(con: sqlite3.Connection, marca_id: str = "prova-hebra", llavor: 
     import random
     rnd = random.Random(llavor)
     avui = avui or date.fromisoformat(ara()[:10])
-    if not marca(con, marca_id):
+    existent = marca(con, marca_id)
+    if existent and not existent["prova"]:
+        # Mai barrejar dades simulades amb una marca real (Briss, Nòmada...).
+        raise ValueError("Aquesta marca és real: les dades de prova només van a una marca de prova")
+    if not existent:
         crea_marca(con, marca_id, "Marca de prova", {
             "colors": {"principal": "#C2185B", "fons": "#FDF3F7", "text": "#2A2627"},
             "eslogan": "Dades simulades per veure com queda el tauler",

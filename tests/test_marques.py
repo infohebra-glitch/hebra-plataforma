@@ -167,3 +167,13 @@ def test_personalitzar_espai(entorn):
     r = c.post("/m/nomada/espai", data={"color_principal": "vermell"}, follow_redirects=False)
     assert "error=" in r.headers["location"]
     assert marques.config(con, "nomada")["colors"]["principal"] == "#123456"
+
+
+def test_dades_de_prova_mai_a_marques_reals(entorn):
+    _, con, marques = entorn
+    with pytest.raises(ValueError):
+        marques.omple_prova(con, "briss")
+    assert con.execute("SELECT COUNT(*) FROM marca_peca WHERE marca_id='briss'").fetchone()[0] == 0
+    marques.omple_prova(con)
+    assert con.execute("SELECT prova FROM marca WHERE id='prova-hebra'").fetchone()[0] == 1
+    assert con.execute("SELECT COUNT(*) FROM marca_peca WHERE marca_id IN ('briss','nomada')").fetchone()[0] == 0
