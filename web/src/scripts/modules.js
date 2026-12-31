@@ -115,7 +115,7 @@ function contact() {
   // Los enlaces internos usan /contacto/#demo (sin parámetros); ?motivo=demo sigue funcionando por compatibilidad
   const m = location.hash.slice(1) || new URLSearchParams(location.search).get('motivo');
   if (m && sel.querySelector(`option[value="${m}"]`)) sel.value = m;
-  const sync = () => document.querySelectorAll('[data-marca-only]').forEach((el) => (el.hidden = !['demo', 'piloto'].includes(sel.value)));
+  const sync = () => document.querySelectorAll('[data-marca-only]').forEach((el) => (el.hidden = !['demo', 'piloto', 'online'].includes(sel.value)));
   sel.addEventListener('change', sync);
   window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (sel.querySelector(`option[value="${h}"]`)) { sel.value = h; sync(); } });
   sync();
