@@ -20,6 +20,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, Header, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
@@ -309,6 +310,21 @@ async def _error_validacio(request: Request, exc: RequestValidationError):
         return await request_validation_exception_handler(request, exc)
     camps = sorted({".".join(str(x) for x in e.get("loc", [])[1:]) or "cos" for e in exc.errors()})
     return JSONResponse({"detail": f"Dades no vàlides: {', '.join(camps)}"}, status_code=400)
+
+
+_PUBLIQUES = ("/p/", "/t/")  # pàgines que obre el comprador final en tocar l'etiqueta NFC
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _error_http(request: Request, exc: StarletteHTTPException):
+    """Qui toca una etiqueta mai ha de veure un error tècnic: a /p/… i /t/… un enllaç que no existeix
+    un formulari caducat o massa peticions seguides donen una pàgina amable, en quatre idiomes. La resta, com sempre."""
+    if request.url.path.startswith(_PUBLIQUES) and exc.status_code in (400, 404, 429):
+        motiu = {429: "massa", 400: "torna"}.get(exc.status_code, "no_trobada")
+        return plantilles.TemplateResponse(request, "no_trobada.html", {"motiu": motiu, "marca": None, "c": None},
+                                           status_code=exc.status_code, headers=getattr(exc, "headers", None))
+    from fastapi.exception_handlers import http_exception_handler
+    return await http_exception_handler(request, exc)
 
 
 def _ip(request: Request) -> str:

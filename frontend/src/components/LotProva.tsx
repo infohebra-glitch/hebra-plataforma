@@ -37,11 +37,13 @@ export function ProveidorLotProva({ children }: { children: ReactNode }) {
 
 export const useLotProva = () => useContext(Ctx);
 
-/** Botó d'esborrar en dos passos (sense diàlegs del navegador). */
+/** Botó d'esborrar en dos passos (sense diàlegs del navegador). Només el veu l'administrador de Hebra. */
 function BotoEsborra({ classe }: { classe?: string }) {
   const { esborra, ocupat } = useLotProva();
+  const { usuari } = useSessio();
   const [segur, setSegur] = useState(false);
   useEffect(() => { if (!segur) return; const t = setTimeout(() => setSegur(false), 6000); return () => clearTimeout(t); }, [segur]);
+  if (usuari.rol !== 'admin') return null;
   if (ocupat === 'esborra') return <button type="button" className={classe} disabled>Esborrant…</button>;
   return segur
     ? <button type="button" className={classe} onClick={esborra} autoFocus>Sí, esborra-ho tot</button>

@@ -23,10 +23,15 @@
   {% include "_landing.html" %}
   {% if c.blocs.numero and p.numero %}<p class="pc-numero-sol">{{ t.peca }} {{ p.numero }}{% if p.unitats %} {{ t.de }} {{ p.unitats }}{% endif %}</p>{% endif %}
   {% else %}
+  {# Mai un requadre buit: sense foto del model, la primera foto aprovada de les clientes; sense cap foto, només el número. #}
+  {% set foto_heroi = p.imatge_id or (fotos[0].id if fotos else None) %}
+  {% if foto_heroi %}
   <div class="pc-heroi">
-    {% if p.imatge_id %}<img src="/m/img/{{ p.imatge_id }}" alt="{{ p.model_nom }}" class="pc-foto">{% else %}<div class="pc-foto pc-foto-buida" aria-hidden="true"></div>{% endif %}
+    <img src="/m/img/{{ foto_heroi }}" alt="{{ p.model_nom }}" class="pc-foto">
     {% if c.blocs.numero and p.numero %}<span class="pc-numero">{{ t.peca }} {{ p.numero }}{% if p.unitats %} {{ t.de }} {{ p.unitats }}{% endif %}</span>{% endif %}
   </div>
+  {% elif c.blocs.numero and p.numero %}<p class="pc-numero-sol">{{ t.peca }} {{ p.numero }}{% if p.unitats %} {{ t.de }} {{ p.unitats }}{% endif %}</p>
+  {% endif %}
   <h1 class="pc-titol">{{ p.model_nom or marca.nom }}</h1>
   <p class="pc-sub">{{ p.colleccio }}{% if p.colleccio and c.eslogan %} · {% endif %}{{ c.eslogan }}</p>
   {% endif %}

@@ -138,8 +138,8 @@ def test_panorama():
     simulador.simula(c, date(2026, 11, 16), setmanes=2)
     f = analitica.Filtre(None, date(2026, 11, 3), date(2026, 11, 16))
     p = analitica.panorama(c, f)
-    assert [e["clau"] for e in p["embut"]] == ["tocs", "proves", "peticions", "compres"]
-    proves = p["embut"][1]["n"]
+    assert [e["clau"] for e in p["embut"]] == ["proves", "tocs", "peticions", "compres"]
+    proves = p["embut"][0]["n"]
     assert proves > 0 and p["embut"][3]["n"] <= proves
     assert sum(map(sum, p["mapa_calor"]["proves"])) <= proves and len(p["mapa_calor"]["proves"]) == 7
     assert sum(r["proves"] for r in p["per_categoria"]) == proves

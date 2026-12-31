@@ -371,7 +371,7 @@ function informe(f: FiltreMock, tipus: T.TipusInforme): T.Informe | null {
     ],
     mango: [xifres, origen, { id: 'ultim_metre', titol: 'L’últim metre de l’origen', text: 'El 23 % dels tocs de la fitxa obren la secció d’origen.', dades: fitxaNfc(f).seccions } ],
   };
-  const titols: Record<T.TipusInforme, string> = { diari: 'Resum diari', setmanal: 'Informe setmanal', mensual: 'Informe mensual d’accions', temporada: 'Informe de fi de temporada', pilot: 'Informe final del pilot', mango: 'Pilot de Mango' };
+  const titols: Record<T.TipusInforme, string> = { diari: 'Resum diari', setmanal: 'Informe setmanal', mensual: 'Informe mensual d’accions', temporada: 'Informe de fi de temporada', pilot: 'Informe final del pilot', mango: 'Informe per a la direcció' };
   if (!blocsPer[tipus]) return null;
   return { tipus, titol: titols[tipus], periode: r.periode, blocs: blocsPer[tipus], accio: r.accio, avisos, ...V3.graficsInforme(f, tipus) };
 }
@@ -424,8 +424,8 @@ function panorama(f: FiltreMock): T.Panorama {
   return {
     periode: { des: f.des, fins: f.fins }, dies: ds,
     embut: [
-      { clau: 'tocs', nom: 'Tocs a la fitxa NFC', n: tocs },
       { clau: 'proves', nom: 'Peces provades', n: proves },
+      { clau: 'tocs', nom: 'Tocs a la fitxa NFC', n: tocs },
       { clau: 'peticions', nom: 'Peticions de talla', n: Math.round(proves * 0.11) },
       { clau: 'compres', nom: 'Compres després de provar', n: compres },
     ],

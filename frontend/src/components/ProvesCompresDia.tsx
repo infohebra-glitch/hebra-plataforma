@@ -47,6 +47,9 @@ function lectura(c: Comparativa, franja: string, condicio: string, compara: stri
   return txt;
 }
 
+/** Data d'avui (AAAA-MM-DD) a l'hora local del navegador. */
+const avuiLocal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
 export function ProvesCompresDia({ r }: { r: TResum }) {
   const { filtre, clau } = useFiltre();
   const [compara, setCompara] = useState('');
@@ -124,6 +127,7 @@ export function ProvesCompresDia({ r }: { r: TResum }) {
             if (s.clau === 'compres') return `${enter(v)} (${pct(dies[i].conversio)})`;
             return enter(v);
           }}
+          darrerEnCurs={dies[dies.length - 1]?.data === avuiLocal()}
           bandes={c ? undefined : r.serie_diaria.map((d) => d.grup_origen === 'amb')}
           nomBanda={c ? undefined : 'Dia amb origen visible'}
         />

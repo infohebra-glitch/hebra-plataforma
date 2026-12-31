@@ -718,6 +718,7 @@ th.fila-cap { text-transform: none; letter-spacing: 0; color: var(--fg); font-we
 
 /* v0.7: proves i compres per dia, comparades */
 .grafic .linia.discontinua { stroke-dasharray: 5 4; stroke-width: 1.5; opacity: .8; }
+.grafic .linia.en-curs { stroke-dasharray: 3 4; opacity: .7; }
 .grafic .punt.buit { fill: var(--surface); stroke-width: 1.5; }
 .grafic .punt.buit.f1 { stroke: var(--serie-1); }
 .grafic .punt.buit.f2 { stroke: var(--serie-2); }

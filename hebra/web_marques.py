@@ -700,7 +700,8 @@ def pagina_peca(request: Request, token: str, v: str = "", ok: str = "", lang: s
                 "error": request.query_params.get("error")})
         return plantilles.TemplateResponse(request, "peca_lliure.html", {"marca": mq, "c": marques.config(con, p["marca_id"])})
     if p["estat"] == "baixa":
-        raise HTTPException(404, "Peça no trobada")
+        return plantilles.TemplateResponse(request, "no_trobada.html", {
+            "motiu": "baixa", "marca": mq, "c": marques.config(con, p["marca_id"])}, status_code=404)
     cid = _clienta_req(request, p["marca_id"])
     robot = any(r in request.headers.get("user-agent", "").lower() for r in _ROBOTS)
     nova_visita = not (8 <= len(v) <= 40 and v.replace("-", "").replace("_", "").isalnum())

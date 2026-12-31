@@ -89,6 +89,9 @@ def test_api(tmp_path, monkeypatch):
     assert r.status_code == 200 and r.json()["carregat"] is True
     assert any(x["id"] == "PROVA-01" for x in c.get("/api/v2/jo").json()["botigues"])
     assert c.post("/api/v2/lot-prova").status_code == 409
+    assert c.delete("/api/v2/lot-prova").status_code == 403  # la marca no l'esborra: només Hebra (admin)
+    auth.crea_usuari(app_mod.con, "admin@hebra.cat", "Admin", "admin", "contrasenya-admin")
+    assert c.post("/api/v2/sessio", json={"correu": "admin@hebra.cat", "contrasenya": "contrasenya-admin"}).status_code == 200
     r = c.delete("/api/v2/lot-prova")
     assert r.status_code == 200 and r.json()["esborrat"] is True
     assert c.delete("/api/v2/lot-prova").status_code == 409

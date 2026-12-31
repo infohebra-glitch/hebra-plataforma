@@ -1,0 +1,31 @@
+<!doctype html>
+{# Pàgina pública quan un enllaç NFC no existeix, s'ha donat de baixa o hi ha massa peticions.
+   La veu el comprador final: res tècnic, en els quatre idiomes, sense galetes ni scripts. #}
+<html lang="ca">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>{{ marca.nom if marca else 'Hebra' }}</title><link rel="stylesheet" href="/static/marques.css"></head>
+<body class="pc"{% if c %} style="--mq: {{ c.colors.principal }}; --pc-fons: {{ c.colors.fons }}; --pc-text: {{ c.colors.text }};"{% endif %}>
+<main class="pc-main pc-centre">
+  {% if c and c.logo_id %}<img src="/m/img/{{ c.logo_id }}" alt="{{ marca.nom }}" class="pc-logo">{% elif marca %}<p class="pc-nom">{{ marca.nom }}</p>{% endif %}
+  {% if motiu == 'massa' %}
+  <h1 class="pc-titol">Un moment, si us plau</h1>
+  <p>Hem rebut moltes peticions seguides. Torna a tocar l'etiqueta d'aquí a un minut.</p>
+  <p class="pc-petit">Espera un momento y vuelve a tocar la etiqueta · Please wait a minute and tap the tag again · Patientez une minute et touchez à nouveau l'étiquette.</p>
+  {% elif motiu == 'torna' %}
+  <h1 class="pc-titol">Torna a tocar l'etiqueta</h1>
+  <p>No hem pogut desar-ho. Torna a tocar l'etiqueta amb el mòbil i prova-ho de nou.</p>
+  <p class="pc-petit">Vuelve a tocar la etiqueta · Please tap the tag again · Touchez à nouveau l'étiquette.</p>
+  {% elif motiu == 'baixa' %}
+  <h1 class="pc-titol">Aquesta peça ja no està disponible</h1>
+  <p>La pàgina d'aquesta peça s'ha retirat.{% if marca %} Si tens cap dubte, parla amb {{ marca.nom }}.{% endif %}</p>
+  <p class="pc-petit">Esta pieza ya no está disponible · This item is no longer available · Cet article n'est plus disponible.</p>
+  {% else %}
+  <h1 class="pc-titol">No trobem aquesta peça</h1>
+  <p>Pot ser que l'etiqueta encara no estigui activada o que l'enllaç s'hagi copiat malament. Torna a tocar l'etiqueta amb el mòbil ben a prop.</p>
+  <p class="pc-petit">No encontramos esta prenda · We can't find this item · Nous ne trouvons pas cet article.</p>
+  {% endif %}
+</main>
+<footer class="pc-peu">amb <strong>Hebra</strong></footer>
+</body>
+</html>

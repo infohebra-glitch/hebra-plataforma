@@ -25,7 +25,8 @@ def carrega(con: sqlite3.Connection = Depends(bd), _u: dict = Depends(rol(*MARCA
 
 
 @router.delete("/lot-prova")
-def esborra(con: sqlite3.Connection = Depends(bd), _u: dict = Depends(rol(*MARCA_O_MES))) -> dict:
+def esborra(con: sqlite3.Connection = Depends(bd), _u: dict = Depends(rol("admin"))) -> dict:
+    """Només Hebra: esborrar el lot també treu les peces de demostració (com el polo) fins que es refan."""
     try:
         return lot_prova.esborra(con)
     except lot_prova.ErrorLot as e:

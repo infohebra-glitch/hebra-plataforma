@@ -38,7 +38,7 @@ export const INFORMES: { tipus: TipusInforme; nom: string; per: string; descripc
   { tipus: 'mensual', nom: 'Informe mensual d’accions', per: 'Direcció i producte', descripcio: 'Decisions amb resultat, conversió per categoria i talla, corba de talles, estoc parat, fitxa NFC, prova en curs i valor estimat.' },
   { tipus: 'temporada', nom: 'Fi de temporada', per: 'Producte i disseny', descripcio: 'Rànquing per família i model, feedback de disseny, corba recomanada, efecte de l’origen i unitats per país.' },
   { tipus: 'pilot', nom: 'Final del pilot', per: 'Direcció', descripcio: 'Criteris d’èxit, qualitat de la dada, proves contra compra, decisions, precisió d’estoc i què no podem afirmar.' },
-  { tipus: 'mango', nom: 'Pilot de Mango', per: 'Mango', descripcio: 'Els KPI del dossier i «l’últim metre de l’origen».' },
+  { tipus: 'mango', nom: 'Informe per a la direcció', per: 'Direcció', descripcio: 'Els KPI acordats per al pilot i «l’últim metre de l’origen».' },
 ];
 
 /** Els 25 insights (docs/ESPECIFICACIO.md), per enllaçar decisions i palanques. */

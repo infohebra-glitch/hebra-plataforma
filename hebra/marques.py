@@ -870,7 +870,7 @@ def omple_prova(con: sqlite3.Connection, marca_id: str = "prova-hebra", llavor: 
     if not existent:
         crea_marca(con, marca_id, "Marca de prova", {
             "colors": {"principal": "#C2185B", "fons": "#FDF3F7", "text": "#2A2627"},
-            "eslogan": "Dades simulades per veure com queda el tauler",
+            "eslogan": "Peces fetes a mà, en sèries numerades",
             "blocs": {b: True for b in BLOCS},
             "votacio": {"pregunta": "Quin vols al proper drop?", "opcions": ["Ratlles blanques", "Verd bosc", "Estrelles"]},
         }, prova=True)

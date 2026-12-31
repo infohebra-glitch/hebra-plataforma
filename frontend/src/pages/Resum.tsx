@@ -9,6 +9,7 @@ import { Rajola, type Delta } from '../components/Rajola';
 import { ProvesCompresDia } from '../components/ProvesCompresDia';
 import { Seccio, TitolPagina } from '../components/TitolPagina';
 import { useFiltre } from '../context/Filtre';
+import { useSessio } from '../context/Sessio';
 import { deCada, diaCurt, enter, hora, pct, punts, segons } from '../lib/format';
 import { insight } from '../lib/etiquetes';
 import { useApi } from '../lib/useApi';
@@ -74,9 +75,34 @@ function CopiaSeguretat({ c }: { c: TEstatCopia }) {
 
 /** Pantalla «Estat del sistema» del manual: si cada cabina envia dades i si arriben les vendes. */
 function EstatDelSistema({ e }: { e: TEstatSistema }) {
+  const { usuari } = useSessio();
   const alertes = e.cabines.filter((c) => c.alerta).length;
+  const vendesTard = e.dies_sense_vendes !== null && e.dies_sense_vendes > 7;
+  // La marca i la botiga veuen si tot funciona; el detall tècnic (etiquetes desconegudes, còpies) és feina de Hebra.
+  if (usuari.rol !== 'admin') {
+    const tot = !alertes && !vendesTard;
+    return (
+      <Seccio titol="Estat del sistema">
+        <div className="panell estat-simple">
+          <p style={{ margin: 0 }}>
+            <span className={`insignia ${tot ? 'insignia-bo' : 'insignia-critic'}`}>{tot ? 'Tot funciona' : 'Cal revisar-ho'}</span>{' '}
+            {alertes > 0
+              ? <>{alertes === 1 ? 'Una cabina no envia' : `${alertes} cabines no envien`} dades des de fa més de {e.hores_alerta} h. Hebra en rep l’avís i ja hi està treballant.</>
+              : <>Les {enter(e.cabines.length)} cabines envien dades.</>}
+            {' '}Darrera venda importada: {quan(e.darrera_venda)}.
+            {vendesTard && <> No arriben vendes des de fa {e.dies_sense_vendes} dies: <Link to="/dades">importa-les</Link> o revisa la connexió.</>}
+          </p>
+          <details className="veure-taula"><summary>Veure cada cabina</summary>
+            <ul className="petit" style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+              {e.cabines.map((c) => <li key={c.cabina_id}>{c.nom} ({c.botiga_id}): {c.alerta ? 'sense dades' : `darrera lectura ${quan(c.darrera_lectura)}`}</li>)}
+            </ul>
+          </details>
+        </div>
+      </Seccio>
+    );
+  }
   return (
-    <Seccio titol="Estat del sistema" subtitol={`Una cabina surt en vermell si fa més de ${e.hores_alerta} h que no envia dades (després d’un dia de tancament és normal fins a la primera prova).`}>
+    <Seccio titol="Estat del sistema" subtitol={`Només ho veu Hebra. Una cabina surt en vermell si fa més de ${e.hores_alerta} h que no envia dades (després d’un dia de tancament és normal fins a la primera prova).`}>
       <div className="panell">
         <div className="taula-wrap"><table>
           <caption className="sr-only">Darrera dada de cada cabina</caption>
