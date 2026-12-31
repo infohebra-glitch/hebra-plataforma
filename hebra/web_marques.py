@@ -19,7 +19,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
-from . import auth, exporta_marques, grafics_svg, marques, pagines, temps
+from . import auth, exporta_marques, grafics_svg, marques, moments, pagines, temps
 
 router = APIRouter(include_in_schema=False)
 plantilles = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -711,6 +711,8 @@ def pagina_peca(request: Request, token: str, v: str = "", ok: str = "", lang: s
     ctx = marques.context_peca(con, p, cid)
     idioma = marques.tria_idioma(lang, request.headers.get("accept-language"), ctx["c"]["idiomes"])
     ctx.update({"idioma": idioma, "t": marques.textos(idioma)})
+    # v0.11: la pàgina canvia segons quant fa que es va vendre (salutació i ordre dels blocs; vegeu moments.py).
+    ctx.update(moments.context_marca(p["venuda"], ctx["c"]["ordre"], idioma, date.fromisoformat(temps.ara()[:10])))
     if ctx["regal"] and nova_visita and not robot and not de_la_marca:
         marques.registra(con, p["marca_id"], "regal_vist", token=token, clienta_id=cid, visita=v)
     ctx.update({"v": v, "ok": ok, "de_la_marca": de_la_marca, "error": request.query_params.get("error"),

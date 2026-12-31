@@ -426,7 +426,8 @@ def imatge_silueta(familia: str, c: str = "B7B3B2"):
 
 @app.get("/p/{token}", response_class=HTMLResponse, dependencies=[Depends(limit_fitxa_get)])
 def fitxa_peca(request: Request, token: str, b: str | None = None, lang: str | None = None,
-               s: str | None = None, ok: str | None = None, picc: str | None = None, cmac: str | None = None):
+               s: str | None = None, ok: str | None = None, picc: str | None = None, cmac: str | None = None,
+               m: str | None = None):
     """Pàgina que obre el mòbil en tocar l'etiqueta NFC.
 
     La URL gravada a l'NFC és /p/{token}?b={botiga}. `s` és la sessió tècnica
@@ -459,6 +460,13 @@ def fitxa_peca(request: Request, token: str, b: str | None = None, lang: str | N
             autentic = "sense_signatura"
     if ok not in ("talla", "assistencia", "motiu", "origen", "limit"):
         ok = None
+    # v0.11: «Ja és teva?» -> fitxa per a casa (cura i combinar primer). Ho diu la persona; no es guarda res.
+    if m == "casa":
+        on = {"mode": "casa", "cabina": None}
+        ja = con.execute("""SELECT 1 FROM esdeveniment_nfc WHERE sessio_nfc = ? AND gtin = ? AND tipus = 'moment'
+                            LIMIT 1""", (s, peca["gtin"])).fetchone()
+        if not ja and not robot:
+            fitxa.registra(con, s, b, peca["gtin"], "moment", idioma, "casa")
     return plantilles.TemplateResponse(request, "fitxa.html",
                                        fitxa.context_pagina(con, peca, b, idioma, cfg_fitxa, s, ok, on=on,
                                                             autenticitat=autentic))

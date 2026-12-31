@@ -75,9 +75,9 @@ def test_talles_demanda_motius(con):
     for nq in t["no_quadra"]:
         claus(nq, "model", "nom", "talla", "conversio", "conversio_resta_talles", "text")
     d = A.demanda_perduda(con, F)
-    claus(d, "total", "per_variant", "text")
+    claus(d, "total", "total_eur", "per_variant", "text")  # v0.11: total_eur i eur per variant
     assert d["total"] >= 3
-    claus(d["per_variant"][0], "model", "nom", "color", "talla", "n", "estoc")
+    claus(d["per_variant"][0], "model", "nom", "color", "talla", "n", "estoc", "eur")
     m = A.motius(con, F)
     claus(m, "respostes", "sessions_fitxa", "taxa_resposta", "per_motiu", "per_model", "etiquetes")
     assert set(p["motiu"] for p in m["per_motiu"]) <= {"talla", "tall", "preu", "color", "qualitat", "altre"}

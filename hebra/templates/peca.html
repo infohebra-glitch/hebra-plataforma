@@ -31,7 +31,8 @@
   <p class="pc-sub">{{ p.colleccio }}{% if p.colleccio and c.eslogan %} · {% endif %}{{ c.eslogan }}</p>
   {% endif %}
 
-  {% for b in c.ordre if c.blocs.get(b) %}
+  {% if salutacio %}<p class="pc-moment pc-moment-{{ moment }}" role="status">{{ salutacio }}</p>{% endif %}
+  {% for b in (ordre_blocs or c.ordre) if c.blocs.get(b) %}
   {% if b == 'regal' %}
     {% if regal %}<section class="pc-regal" data-bloc="regal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-1.5S14 5 12 9"/></svg><div><strong>{{ t.regal_titol }}</strong><p>«{{ regal }}»</p></div></section>
     {% elif regal_meu %}<section class="pc-bloc" id="regal"><p>{{ t.regal_meu }}</p></section>

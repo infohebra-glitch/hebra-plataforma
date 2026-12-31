@@ -114,7 +114,29 @@ Corba proposada (insight 5): mitjana de `pct_compres` i `pct_proves` (pes 0,7 / 
 
 ### `GET /demanda-perduda` → `analitica.demanda_perduda`
 ```json
-{"total": 9, "per_variant": [{"model","nom","color","talla","n","estoc"}], "text": "9 peticions de talles que no hi eren; 5 eren la camisa de lli en L."}
+{"total": 9, "total_eur": 312.4, "per_variant": [{"model","nom","color","talla","n","estoc","eur"}], "text": "9 peticions de talles que no hi eren; 5 eren la camisa de lli en L."}
+```
+v0.11: `eur` i `total_eur` surten de `vendes_perdudes` (preu × conversió del model; `null` si no hi ha proves).
+
+### `GET /vendes-perdudes` → `analitica.vendes_perdudes` (v0.11)
+Euros perduts per falta de talla: cada petició sense estoc val preu de la talla demanada × conversió prova → compra
+del model (≥ 10 proves), si no de la categoria (≥ 20), si no de totes les proves del filtre.
+```json
+{"periode": {...}, "total_eur": 427.12, "peticions": 23, "per_setmana_eur": 106.78,
+ "per_variant": [{"gtin","model","nom","color","talla","peticions","preu","conversio","font","eur"}],
+ "per_model": [{"model","nom","peticions","eur"}], "setmanes": [{"setmana": "2026-11-16","peticions","eur"}],
+ "text": "Has perdut uns 427 € (uns 107 € per setmana) per no tenir la talla que et demanaven. ...", "metode": "..."}
+```
+
+### `GET /ajust-talla` → `analitica.ajust_talla` (v0.11)
+Com talla cada model. Sessió decisiva: dues talles o més del mateix model i color a la cabina i se n'ha comprat
+exactament una. «petit» si ≥ 65 % es queda la més gran; «gran» si ≥ 65 % la més petita; «com_sempre» si no.
+Calen ≥ 8 sessions decisives (si no, `veredicte: null`). La fitxa NFC ho mostra (darrers 120 dies, totes les
+botigues) si `accions.ajust_provador` és cert (per defecte).
+```json
+{"periode": {...}, "minim_decisives": 8, "llindar": 0.65, "resum": {"petit","gran","com_sempre","sense_dades"},
+ "models": [{"model","nom","sessions_model","sessions_dubte","pct_dubte","decisives","una_mes","una_menys",
+             "pct_una_mes","pct_una_menys","motiu_talla","veredicte","mostra_petita","text"}], "text": "..."}
 ```
 
 ### `GET /motius` → `analitica.motius`

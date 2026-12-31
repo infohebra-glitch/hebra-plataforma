@@ -79,11 +79,13 @@ def _setmanes(f: Filtre) -> list[tuple[date, date]]:
 
 
 def demanda_perduda_eur(con: sqlite3.Connection, f: Filtre, conversio: float | None) -> float | None:
-    preus = dict(con.execute("SELECT gtin, preu_eur FROM catalog_sku").fetchall())
-    perdudes = [p for p in base.peticions(con, f) if base.es_perduda(p)]
+    """Euros perduts per falta de talla (v0.11: conversió del model o de la categoria, vegeu vendes_perdudes.py).
+    `conversio` (la del període) es manté per compatibilitat: si és None no hi ha proves i no s'estima."""
     if conversio is None:
         return None
-    return round(sum(preus.get(p["gtin_demanat"]) or 0 for p in perdudes) * conversio, 2)
+    from .vendes_perdudes import eur_per_variant
+    total = eur_per_variant(con, f)[1]
+    return total if total is not None else 0.0
 
 
 def _vs(f: Filtre) -> str:

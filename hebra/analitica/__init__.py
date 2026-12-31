@@ -44,10 +44,12 @@ from .sessions import sessions  # noqa: E402  (v0.3, C)
 from .visual import panorama  # noqa: E402  (v0.5)
 from .comparativa import colleccions, comparativa  # noqa: E402  (v0.7)
 from .devolucions import provador_online  # noqa: E402  (v0.9)
+from .ajust_talla import ajust_talla  # noqa: E402  (v0.11)
+from .vendes_perdudes import vendes_perdudes  # noqa: E402  (v0.11)
 
 __all__ = [
     "Filtre", "parametre",
     "resum", "models", "model_detall", "talles", "demanda_perduda", "motius", "servei", "estoc",
     "fitxa_nfc", "experiments", "alertes", "valor", "informe", "historial_peca", "perdues", "estat_sistema",
-    "sessions", "provador_online",
+    "sessions", "provador_online", "ajust_talla", "vendes_perdudes",
 ]

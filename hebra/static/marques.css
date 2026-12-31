@@ -297,3 +297,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .pc-ample > :not(.ld):not(.pc-cap):not(.pc-avis) { max-width: 620px; margin-left: auto; margin-right: auto; }
   .pc-ample > .pc-numero-sol { display: table; }
 }
+
+/* v0.11: salutació segons el moment de la peça (nova, a casa, fa mesos). */
+.pc-moment { margin: 4px 0 14px; padding: 10px 14px; border-left: 3px solid var(--mq); font-size: 15px; line-height: 1.45; background: rgba(0, 0, 0, 0.035); }

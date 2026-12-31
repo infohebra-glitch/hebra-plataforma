@@ -281,6 +281,7 @@ function EditorConfig({ ambit, nomBotiga, general, parcial, efectiva, desat, set
           <Opcio checked={c.accions.demana_talla} onChange={(v) => edita('accions', { ...c.accions, demana_talla: v })} titol="«Demana una altra talla»" ajuda="Arriba a la web del dependent amb la talla i la cabina. Si no n’hi ha, li diu en quina altra botiga n’hi ha." />
           <Opcio checked={c.accions.demana_assistencia} onChange={(v) => edita('accions', { ...c.accions, demana_assistencia: v })} titol="«Vull que m’atenguin»" ajuda="Arriba a la web del dependent amb el distintiu «Assistència»: algú va a la cabina." />
           <Opcio checked={c.accions.per_que_no} onChange={(v) => edita('accions', { ...c.accions, per_que_no: v })} titol="«Per què no te l’emportes?»" ajuda="Respostes anònimes que surten a «Per què no compren»." />
+          <Opcio checked={c.accions.ajust_provador ?? true} onChange={(v) => edita('accions', { ...c.accions, ajust_provador: v })} titol="«Talla petit / gran / com sempre»" ajuda="Quan hi ha prou sessions al provador (dues talles provades i una de comprada), la fitxa diu com talla el model. Surt de Talles → Com talla cada model." />
           <fieldset className="sense-vora">
             <legend className="etiqueta-mini">Estoc de les altres talles</legend>
             <div className="segmentat">

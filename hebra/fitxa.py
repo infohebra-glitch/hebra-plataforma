@@ -31,7 +31,8 @@ IDIOMES = ("ca", "es", "fr", "en")
 RESERVA = {"ca": ["ca", "es"], "es": ["es", "ca"], "fr": ["fr", "es", "ca"], "en": ["en", "es", "ca"]}
 
 TIPUS = {"obre_fitxa", "veu_origen", "demana_talla", "demana_assistencia", "motiu_no_compra", "veu_seccio",
-         "verificacio"}  # v0.8: resultat de la verificació del xip (hebra/autenticitat.py)
+         "verificacio",  # v0.8: resultat de la verificació del xip (hebra/autenticitat.py)
+         "moment"}  # v0.11: la persona obre la fitxa «per a casa» (valor «casa»), vegeu hebra/moments.py  # v0.8: resultat de la verificació del xip (hebra/autenticitat.py)
 MOTIUS_VALIDS = set(fitxa_config.MOTIUS)
 SECCIONS = {"talles", "cura", "preguntes"}
 TITOL_COMBINA = {"ca": "Combina amb", "es": "Combina con", "fr": "À associer avec", "en": "Goes well with"}
@@ -263,7 +264,16 @@ def dades_fitxa(con: sqlite3.Connection, fila: sqlite3.Row, botiga_id: str | Non
         "combina": combina,
         "titol_combina": TITOL_COMBINA.get(idioma, TITOL_COMBINA["ca"]),
         "nota_combina": NOTA_COMBINA_PROVADOR.get(idioma, NOTA_COMBINA_PROVADOR["ca"]) if font_combina == "provador" else "",
+        # v0.11: com talla el model segons el provador (None si no hi ha prou sessions o la marca no ho vol).
+        "ajust_provador": _ajust_provador(con, fila["model"], idioma, avui) if cfg["accions"].get("ajust_provador", True)
+        else None,
     }
+
+
+def _ajust_provador(con: sqlite3.Connection, model: str, idioma: str, avui: str) -> dict | None:
+    from datetime import date
+    from .analitica.ajust_talla import ajust_fitxa
+    return ajust_fitxa(con, model, idioma, date.fromisoformat(avui))
 
 
 def _hex(v) -> str | None:
@@ -403,17 +413,20 @@ def context_pagina(con: sqlite3.Connection, peca: sqlite3.Row, botiga_id: str | 
     `previsualitza` (només el tauler): {"model", "botiga"}; la pàgina no porta l'script ni
     formularis actius, i els enllaços d'idioma tornen a la previsualització.
     """
-    from . import textos
+    from . import moments, textos
     t = textos.TEXTOS[idioma]
     on = on or on_es_peca(con, peca["epc"], botiga_id)
-    # Fora del provador no té sentit demanar talla ni que t'atenguin a la cabina.
+    # Fora del provador (i a casa, v0.11) no té sentit demanar talla ni que t'atenguin a la cabina.
     accions = dict(cfg["accions"])
-    if on["mode"] == "fora":
+    if on["mode"] in ("fora", "casa"):
         accions.update(demana_talla=False, demana_assistencia=False, per_que_no=False)
+    seccions = [x for x in cfg["seccions"]["ordre"] if cfg["seccions"]["visibles"].get(x, True)]
+    if on["mode"] == "casa":
+        seccions = moments.ordre_casa(seccions)
     return {"p": dades_fitxa(con, peca, botiga_id, idioma, cfg), "t": t, "lang": idioma, "on": on,
             "autenticitat": autenticitat,
             "idiomes": cfg["idiomes"], "b": botiga_id or "", "s": s, "ok": ok, "script": SCRIPT_SECCIONS,
-            "cfg": cfg, "seccions": [x for x in cfg["seccions"]["ordre"] if cfg["seccions"]["visibles"].get(x, True)],
+            "cfg": cfg, "seccions": seccions, "tm": moments.textos_fitxa(idioma),
             "accions": accions, "ap": cfg["aparença"],
             "benvinguda": tr(cfg["textos"].get("benvinguda") or None, idioma) or "",
             "peu": tr(cfg["textos"].get("peu") or None, idioma) or "",

@@ -37,7 +37,8 @@ for _ruta_, _nom in [("/resum", "resum"), ("/models", "models"), ("/talles", "ta
                      ("/estoc", "estoc"), ("/fitxa-nfc", "fitxa_nfc"), ("/experiments", "experiments"),
                      ("/alertes", "alertes"), ("/valor", "valor"), ("/perdues", "perdues"),
                      ("/estat-sistema", "estat_sistema"), ("/sessions", "sessions"),
-                     ("/panorama", "panorama")]:
+                     ("/panorama", "panorama"), ("/ajust-talla", "ajust_talla"),
+                     ("/vendes-perdudes", "vendes_perdudes")]:
     _ruta(_ruta_, _nom)
 
 
