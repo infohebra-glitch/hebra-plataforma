@@ -52,7 +52,7 @@ export function GaleriaPeces({ peces, max = 8 }: { peces: TPanorama['peces']; ma
               <Sparkline valors={p.serie} titol={`Proves per dia de ${p.nom}`} />
               <span className="petit muted">
                 {enter(p.unitats_venudes)} venudes
-                {p.cobertura_setmanes !== null && <> · estoc per {String(p.cobertura_setmanes).replace('.', ',')} setm.</>}
+                {p.cobertura_setmanes !== null && <> · {cobertura(p.cobertura_setmanes)}</>}
               </span>
             </span>
           </Link>
@@ -133,4 +133,11 @@ export function Panorama({ p }: { p: TPanorama }) {
       </div>
     </>
   );
+}
+
+/** «Estoc per 0,1 setm.» no ho entén ningú: ho diem en dies o setmanes, en paraules. */
+function cobertura(setmanes: number): string {
+  if (setmanes < 1) { const dies = Math.max(1, Math.round(setmanes * 7)); return dies === 1 ? 'estoc per a 1 dia' : `estoc per a ${dies} dies`; }
+  const s = Math.round(setmanes);
+  return s === 1 ? 'estoc per a 1 setmana' : `estoc per a ${s} setmanes`;
 }

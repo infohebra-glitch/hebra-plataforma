@@ -2,7 +2,7 @@
 import type { EstatDecisio, EstatPeticio, Motiu, Seccio, TipusAlerta, TipusInforme } from '../api/types';
 
 export const MOTIUS: Record<Exclude<Motiu, `p-${string}`>, string> = {
-  talla: 'Talla', tall: 'Tall o patró', preu: 'Preu', color: 'Color', qualitat: 'Qualitat o teixit', nomes_mirava: 'Només mirava', altre: 'Altre',
+  talla: 'Talla', tall: 'Tall o forma', preu: 'Preu', color: 'Color', qualitat: 'Qualitat o teixit', nomes_mirava: 'Només mirava', altre: 'Altre',
 };
 /** Noms dels motius escrits per la marca («p-...»), tal com els retorna l'API. */
 const NOMS_PROPIS: Record<string, string> = {};
@@ -61,9 +61,14 @@ const ALTRES_CLAUS: Record<string, string> = { qualitat_dada: 'Qualitat de la da
 export const insight = (n: number | string | null | undefined): string => {
   if (n === null || n === undefined || n === '') return '—';
   const num = typeof n === 'number' ? n : /^\d+$/.test(n) ? Number(n) : CLAUS_INSIGHT[n];
-  if (num) return `${num}. ${INSIGHTS[num] ?? ''}`;
+  // Sense el número intern de l'insight: el client llegeix «Demanda perduda», no «7. Demanda perduda».
+  if (num) return INSIGHTS[num] ?? String(n);
   return ALTRES_CLAUS[n as string] ?? String(n).replace(/_/g, ' ');
 };
 
 /** Mínim de proves per grup per no marcar «Mostra petita». */
 export const MOSTRA_MINIMA = 30;
+
+/** Qui s'encarrega d'una acció: els codis curts que fa servir el motor es llegeixen sencers. */
+const RESPONSABLES: Record<string, string> = { BOT: 'Botiga', MKT: 'Màrqueting', PROD: 'Producte', DIR: 'Direcció', DIS: 'Disseny' };
+export const responsable = (r: string | null | undefined): string => (r ? RESPONSABLES[r.toUpperCase()] ?? r : '—');

@@ -70,7 +70,7 @@
 <section class="accio">
   <div class="et">Acció</div>
   <div>{{ inf.accio.text }}</div>
-  <div class="meta">Responsable: {{ inf.accio.responsable }}{% if inf.accio.data_limit %} · abans del {{ inf.accio.data_limit | data }}{% endif %}</div>
+  <div class="meta">Responsable: {{ {'BOT': 'Botiga', 'MKT': 'Màrqueting', 'PROD': 'Producte', 'DIR': 'Direcció', 'DIS': 'Disseny'}.get(inf.accio.responsable, inf.accio.responsable) }}{% if inf.accio.data_limit %} · abans del {{ inf.accio.data_limit | data }}{% endif %}</div>
 </section>
 {% endif %}
 

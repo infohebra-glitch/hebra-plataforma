@@ -103,7 +103,8 @@ function MenuUsuari() {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', esc); };
   }, [obert]);
-  const inicials = usuari.nom.split(' ').map((p) => p[0]).slice(0, 2).join('');
+  // Si el nom és un correu, en fem servir la part d'abans de l'arrova; sempre en majúscules.
+  const inicials = usuari.nom.split('@')[0].split(/[\s._-]+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase() || '·';
   return (
     <div className="menu-usuari" ref={ref}>
       <button type="button" className="boto-fantasma" aria-expanded={obert} aria-haspopup="true" onClick={() => setObert(!obert)} style={{ padding: 4 }}>

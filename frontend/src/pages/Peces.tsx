@@ -126,7 +126,7 @@ function Galeria({ models }: { models: ModelResum[] }) {
                 <span><b>{pct(m.conversio)}</b> conv. <MostraPetita n={m.proves} /></span>
               </span>
               <span className="petit muted">
-                {m.conversio !== null && m.conversio_categoria !== null ? <>{punts(m.conversio - m.conversio_categoria)} vs categoria</> : 'sense comparació'}
+                {m.conversio !== null && m.conversio_categoria !== null ? <>{punts(m.conversio - m.conversio_categoria)} respecte a la seva categoria</> : 'única peça de la categoria'}
                 {' · '}estoc {enter(m.estoc)}
               </span>
               {m.motiu_principal && <span className="petit">Motiu principal: {motiu(m.motiu_principal)}</span>}

@@ -78,7 +78,8 @@ def taula_models(con: sqlite3.Connection, f: Filtre, proves: list | None = None)
         files.append({
             "model": m, "nom": i["nom"], "categoria": i["categoria"], "preu": i["preu"],
             "proves": n, "compres": c, "conversio": conversio,
-            "conversio_categoria": conv(germans) if germans else None,
+            # Amb un sol model a la categoria, la comparació és amb ell mateix («0 punts»): no en té.
+            "conversio_categoria": conv(germans) if len(germans) >= 2 else None,
             "quartil_categoria": quartil if n else None,
             "molt_provat_poc_venut": bool(n >= n_min and baixa),
             "venut_sense_provar": max(venudes[m] - c, 0),

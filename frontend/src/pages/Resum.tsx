@@ -11,7 +11,7 @@ import { Seccio, TitolPagina } from '../components/TitolPagina';
 import { useFiltre } from '../context/Filtre';
 import { useSessio } from '../context/Sessio';
 import { deCada, diaCurt, enter, hora, pct, punts, segons } from '../lib/format';
-import { insight } from '../lib/etiquetes';
+import { insight, responsable } from '../lib/etiquetes';
 import { useApi } from '../lib/useApi';
 
 function deltaConversio(k: TResum['kpi']): Delta | null {
@@ -32,7 +32,7 @@ export function TargetaAccio({ accio }: { accio: Accio | null }) {
         <>
           <p className="text">{accio.text}</p>
           <ul className="metadades">
-            {accio.responsable && <li><b>Qui:</b> {accio.responsable}</li>}
+            {accio.responsable && <li><b>Qui:</b> {responsable(accio.responsable)}</li>}
             {accio.data_limit && <li><b>Abans del</b> {diaCurt(accio.data_limit)}</li>}
             {accio.insight && <li><b>Per:</b> {insight(accio.insight)}</li>}
             {accio.model && <li><Link to={`/peces/${encodeURIComponent(accio.model)}`}>Veure la peça</Link></li>}

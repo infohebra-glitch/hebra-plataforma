@@ -5,7 +5,7 @@ import type { Decisio, EstatDecisio, NovaDecisio } from '../api/types';
 import { Buit, Consulta, Esquelet } from '../components/Estat';
 import { TitolPagina } from '../components/TitolPagina';
 import { useFiltre } from '../context/Filtre';
-import { ESTATS_DECISIO, INSIGHTS, insight } from '../lib/etiquetes';
+import { ESTATS_DECISIO, INSIGHTS, insight, responsable } from '../lib/etiquetes';
 import { diaCurt } from '../lib/format';
 import { useApi } from '../lib/useApi';
 
@@ -49,9 +49,9 @@ export function Decisions() {
                   </div>
                   {d.descripcio && <p style={{ margin: 0 }}>{d.descripcio}</p>}
                   <ul className="metadades">
-                    {d.insight && <li><b>Insight:</b> {insight(d.insight)}</li>}
+                    {d.insight && <li><b>Per:</b> {insight(d.insight)}</li>}
                     {d.model && <li><b>Peça:</b> <Link to={`/peces/${encodeURIComponent(d.model)}`}>{models.dades?.models.find((m) => m.model === d.model)?.nom ?? d.model}</Link></li>}
-                    {d.responsable && <li><b>Qui:</b> {d.responsable}</li>}
+                    {d.responsable && <li><b>Qui:</b> {responsable(d.responsable)}</li>}
                     {d.data_limit && <li><b>Per al</b> {diaCurt(d.data_limit)}</li>}
                     {d.experiment_id && <li><b>Prova:</b> <Link to="/origen">{d.experiment_id}</Link></li>}
                     <li><b>Creada el</b> {diaCurt(d.creada)}</li>

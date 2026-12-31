@@ -19,6 +19,7 @@ import { hora, isoData } from '../lib/format';
 import { usePreferencia } from '../lib/useApi';
 
 const OBERTES: EstatPeticio[] = ['pendent', 'en_cami'];
+const ANTIGA_MS = 2 * 60 * 60 * 1000;
 
 /** Dues notes suaus amb WebAudio (sense fitxers) i una vibració curta. */
 function useAvis(actiu: boolean) {
@@ -101,11 +102,19 @@ function TargetaPeticio({ p, nova, enCanvi }: { p: Peticio; nova: boolean; enCan
         </div>
         <div className="talla-gran" aria-label={`Talla ${p.talla}`}>{p.talla}</div>
       </div>
-      <div className="botons-grans">
-        <button type="button" className="boto-gran" aria-pressed={p.estat === 'en_cami'} onClick={() => enCanvi(p, 'en_cami')}>En camí</button>
-        <button type="button" className="boto-gran lliurada" onClick={() => enCanvi(p, 'lliurada')}>Lliurada</button>
-        <button type="button" className="boto-gran no-hi-ha" onClick={() => enCanvi(p, 'no_disponible')}>No n’hi ha</button>
-      </div>
+      {p.disponible ? (
+        <div className="botons-grans">
+          <button type="button" className="boto-gran" aria-pressed={p.estat === 'en_cami'} onClick={() => enCanvi(p, 'en_cami')}>En camí</button>
+          <button type="button" className="boto-gran lliurada" onClick={() => enCanvi(p, 'lliurada')}>Lliurada</button>
+          <button type="button" className="boto-gran no-hi-ha" onClick={() => enCanvi(p, 'no_disponible')}>No n’hi ha</button>
+        </div>
+      ) : (
+        // Sense estoc a la botiga, el normal és dir-li que no n'hi ha: aquest és el botó principal.
+        <div className="botons-grans dos">
+          <button type="button" className="boto-gran no-hi-ha principal" onClick={() => enCanvi(p, 'no_disponible')}>No n’hi ha</button>
+          <button type="button" className="boto-gran" onClick={() => enCanvi(p, 'lliurada')}>L’he trobada</button>
+        </div>
+      )}
     </li>
   );
 }
@@ -203,7 +212,12 @@ export function Dependent() {
     catch (e) { setAbandonades(abans); setAvisError(`No s’ha pogut desar: ${(e as Error).message}`); }
   };
 
-  const ordenades = [...(peticions ?? [])].sort((x, y) => (x.estat === y.estat ? Date.parse(x.hora_peticio) - Date.parse(y.hora_peticio) : x.estat === 'pendent' ? -1 : 1));
+  const araLlista = useAra(60000);
+  const totes = [...(peticions ?? [])].sort((x, y) => (x.estat === y.estat ? Date.parse(x.hora_peticio) - Date.parse(y.hora_peticio) : x.estat === 'pendent' ? -1 : 1));
+  // Una petició de fa més de 2 hores ja no és feina d'ara: el client segurament ha marxat. Va a part, plegada.
+  const esAntiga = (p: Peticio) => araLlista - Date.parse(p.hora_peticio) > ANTIGA_MS;
+  const ordenades = totes.filter((p) => !esAntiga(p));
+  const antigues = totes.filter(esAntiga);
   const nomEstat = { connectant: 'Connectant…', connectat: 'En directe', reconnectant: 'Reconnectant…' }[estatFlux];
 
   return (
@@ -241,10 +255,19 @@ export function Dependent() {
       <section id="peticions" aria-labelledby="t-peticions">
         <h1 id="t-peticions" style={{ fontSize: 22, margin: '8px 0 10px' }}>Talles i ajuda demanades {peticions ? <span className="muted">({ordenades.length})</span> : null}</h1>
         {!peticions && !error && <Esquelet tipus="taula" files={3} />}
-        {peticions && !ordenades.length && <div className="panell buit"><h3>Cap petició pendent</h3><p>Quan un client demani una talla o que l’atenguin des de la cabina, apareixerà aquí{so === 'si' ? ' i sonarà un avís' : ''}.</p></div>}
+        {peticions && !ordenades.length && !antigues.length && <div className="panell buit"><h3>Cap petició pendent</h3><p>Quan un client demani una talla o que l’atenguin des de la cabina, apareixerà aquí{so === 'si' ? ' i sonarà un avís' : ''}.</p></div>}
         <ul className="llista-targetes" aria-live="polite">
           {ordenades.map((p) => <TargetaPeticio key={p.id} p={p} nova={noves.has(p.id)} enCanvi={canvia} />)}
         </ul>
+        {antigues.length > 0 && (
+          <details className="panell antigues" style={{ marginTop: 12 }}>
+            <summary><b>De fa més de 2 hores ({antigues.length})</b> <span className="petit muted">· segurament el client ja ha marxat</span></summary>
+            <p className="petit muted" style={{ margin: '8px 0' }}>Tanca-les amb el botó que toqui perquè no es quedin obertes.</p>
+            <ul className="llista-targetes">
+              {antigues.map((p) => <TargetaPeticio key={p.id} p={p} nova={false} enCanvi={canvia} />)}
+            </ul>
+          </details>
+        )}
       </section>
 
       <section aria-labelledby="t-tasques" style={{ marginTop: 24 }}>
