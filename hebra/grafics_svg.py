@@ -22,7 +22,13 @@ series[1] = conversió (eix Y, `unitat`) i, opcional, `destaca` = [bool] per als
 import math
 from html import escape
 
-COLORS = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")
+# Paleta de Hebra (11-11-2026): blau i grana primer, després els seus tons clars i grisos càlids.
+COLORS = ("#14457D", "#8C304B", "#6B8FBF", "#C98A9C", "#9E9997", "#2F6B5F", "#C8A15A", "#4A4746")
+
+
+def _col(s: dict, i: int) -> str:
+    """Color d'una sèrie: el que porti (p. ex. el color de la marca) o el de la paleta."""
+    return s.get("color") or COLORS[i % len(COLORS)]
 TEXT = "#1f1f1e"
 TEXT_SECUNDARI = "#52514e"
 QUADRICULA = "#e4e3df"
@@ -102,7 +108,7 @@ def _llegenda(series: list[dict], x: float, y: float, amplada: float) -> tuple[s
         w = 18 + len(nom) * 6.2 + 14
         if cx + w > x + amplada and cx > x:
             cx, cy = x, cy + 16
-        parts.append(f'<rect x="{cx:.1f}" y="{cy - 8:.1f}" width="10" height="10" rx="2" fill="{COLORS[i % 8]}"/>')
+        parts.append(f'<rect x="{cx:.1f}" y="{cy - 8:.1f}" width="10" height="10" rx="2" fill="{_col(s, i)}"/>')
         parts.append(_text(cx + 15, cy + 1, nom, 10, TEXT))
         cx += w
     return "".join(parts), cy - y + 18
@@ -163,7 +169,7 @@ def linia(g: dict, amplada: int = 640, alcada: int = 230) -> str:
     xs = [x0 + (x1 - x0) * (i / (n - 1) if n > 1 else 0.5) for i in range(n)]
     cos = [llegenda, _eix_y(x0, y0, y1, x1 - x0, marques, sostre, unitat)]
     for si, s in enumerate(g["series"]):
-        color = COLORS[si % 8]
+        color = _col(s, si)
         punts = [(xs[i], y1 - (v / sostre) * (y1 - y0)) for i, v in enumerate(s["valors"][:n]) if v is not None]
         trams, actual = [], []
         for i, v in enumerate(s["valors"][:n]):   # un buit (None) talla la línia
@@ -233,13 +239,13 @@ def barres(g: dict, amplada: int = 640, alcada: int = 230, apilades: bool = Fals
                 y = base_y - h
                 # 2 px de separació entre segments (vora del color del fons)
                 cos.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{gruix:.1f}" height="{max(h - 1, 0.5):.1f}" '
-                           f'fill="{COLORS[si % 8]}" stroke="{FONS}" stroke-width="1"/>')
+                           f'fill="{_col(s, si)}" stroke="{FONS}" stroke-width="1"/>')
                 if etiquetar and h > 13:
                     cos.append(_text(centre, y + h / 2 + 3.5, format_valor(v, unitat, True), 9, FONS, "middle"))
                 base_y = y
             else:
                 x = centre - gruix * grups / 2 + si * gruix
-                cos.append(f'<path d="{_barra_vertical(x + 1, y1, gruix - 2, h)}" fill="{COLORS[si % 8]}"/>')
+                cos.append(f'<path d="{_barra_vertical(x + 1, y1, gruix - 2, h)}" fill="{_col(s, si)}"/>')
                 if etiquetar:
                     cos.append(_text(x + gruix / 2, y1 - h - 4, format_valor(v, unitat, True), 9, TEXT, "middle"))
         if apilades and etiquetar:
@@ -277,7 +283,7 @@ def _barres_horitzontals(g: dict, amplada: int, sostre: float, unitat: str) -> s
             r = min(3, w / 2)
             cos.append(f'<path d="M{x0:.1f},{yb:.1f} H{x0 + w - r:.1f} Q{x0 + w:.1f},{yb:.1f} {x0 + w:.1f},{yb + r:.1f} '
                        f'V{yb + 10 - r:.1f} Q{x0 + w:.1f},{yb + 10:.1f} {x0 + w - r:.1f},{yb + 10:.1f} H{x0:.1f} Z" '
-                       f'fill="{COLORS[si % 8]}"/>')
+                       f'fill="{_col(s, si)}"/>')
             cos.append(_text(x0 + w + 5, yb + 8.5, format_valor(v, unitat), 9, TEXT))
     cos.append(f'<line x1="{x0}" x2="{x0}" y1="{y0}" y2="{y0 + fila * len(eix)}" stroke="{EIX}"/>')
     return _embolcall(amplada, alcada, "".join(cos), g.get("titol", ""))

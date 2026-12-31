@@ -79,14 +79,16 @@
   {% elif b == 'composicio' and p.composicio %}
     <details class="pc-bloc pc-plegable" id="composicio" data-bloc="composicio"><summary>{{ t.composicio }}</summary><p>{{ p.composicio }}</p></details>
   {% elif b == 'perfil' %}
-    <section class="pc-bloc" id="perfil" data-bloc="perfil"><h2>{{ t.perfil }} <small>({{ t.opcional }})</small></h2>
+    {# Plegat: és opcional i és el més llarg. Es desplega sol si la clienta ja l'havia omplert. #}
+    <details class="pc-bloc pc-plegable" id="perfil" data-bloc="perfil"{% if clienta and (clienta.franja_edat or clienta.genere or clienta.zona) %} open{% endif %}><summary><span>{{ t.perfil }} <small>({{ t.opcional }})</small></span></summary>
       <form method="post" action="/t/{{ p.token }}/perfil{{ q }}" class="pc-form"><input type="hidden" name="v" value="{{ v }}">
         <fieldset><legend>{{ t.edat }}</legend><div class="pc-xips">{% for f in franges %}<label><input type="radio" name="franja" value="{{ f }}" {% if clienta and clienta.franja_edat == f %}checked{% endif %}><span>{{ t.no_dir if f == 'no' else f }}</span></label>{% endfor %}</div></fieldset>
         <fieldset><legend>{{ t.genere }}</legend><div class="pc-xips">{% for g in generes %}<label><input type="radio" name="genere" value="{{ g }}" {% if clienta and clienta.genere == g %}checked{% endif %}><span>{{ t.no_dir if g == 'no' else t[g] }}</span></label>{% endfor %}</div></fieldset>
         <label>{{ t.zona }}<input name="zona" maxlength="40" value="{{ clienta.zona if clienta and clienta.zona }}"></label>
-        <label>{{ t.alies }}<input name="alies" maxlength="30" value="{{ clienta.alies if clienta and clienta.alies }}"></label>
+        {# Ja no demanem «com vols que et diguem» (contradeia el «sense nom»); si algú ja n'havia posat un, es conserva. #}
+        {% if clienta and clienta.alies %}<input type="hidden" name="alies" value="{{ clienta.alies }}">{% endif %}
         {% if not clienta %}<p class="pc-petit">{{ t.voluntari }}</p>{% endif %}
-        <button type="submit" class="pc-boto">{{ t.desa }}</button></form></section>
+        <button type="submit" class="pc-boto">{{ t.desa }}</button></form></details>
   {% endif %}
   {% endfor %}
 

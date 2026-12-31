@@ -96,7 +96,7 @@
           <button type="submit" class="mq-boto">Crea l'espai</button></form>
         <div><h3>Accessos</h3>
           {% if usuaris %}<ul class="mq-llista">{% for u in usuaris %}<li>{{ u.correu }} <b>{{ u.marca_id }}</b></li>{% endfor %}</ul>{% else %}<p class="mq-buit">Cap encara.</p>{% endif %}
-          <form method="post" action="/cervell/prova"><button type="submit" class="mq-boto mq-sec">Crea una marca de prova amb dades simulades</button></form>
+          <form method="post" action="/cervell/prova"><button type="submit" class="mq-boto mq-sec">{% if hi_ha_prova %}Refés les dades de la marca de prova{% else %}Crea una marca de prova amb dades simulades{% endif %}</button></form>
           <p class="mq-nota">La marca de prova no compta a les xifres si no la inclous.</p></div>
       </div>
     </section>

@@ -160,14 +160,24 @@ def m_arrel(request: Request):
 # ---------------------------------------------------------------- Gràfics
 
 
-def _grafic_linia(titol, eix, series, unitat="enter", amplada=640, alcada=230):
-    return grafics_svg.linia({"titol": titol, "unitat": unitat, "eix_x": eix,
-                              "series": [{"nom": n, "valors": v} for n, v in series]}, amplada, alcada)
+# A l'espai de cada marca, la primera sèrie va amb el color de la marca i la segona en gris càlid
+# (abans eren el blau i el taronja per defecte, fora de cap paleta).
+_GRIS = "#9E9997"
 
 
-def _grafic_barres(titol, eix, series, unitat="enter", amplada=640, alcada=230):
-    return grafics_svg.barres({"titol": titol, "unitat": unitat, "eix_x": eix,
-                               "series": [{"nom": n, "valors": v} for n, v in series]}, amplada, alcada)
+def _series(series, color):
+    return [{"nom": n, "valors": v, **({"color": c} if (c := (color if i == 0 else _GRIS if i == 1 else None)) else {})}
+            for i, (n, v) in enumerate(series)]
+
+
+def _grafic_linia(titol, eix, series, unitat="enter", amplada=640, alcada=230, color=None):
+    return grafics_svg.linia({"titol": titol, "unitat": unitat, "eix_x": eix, "series": _series(series, color)},
+                             amplada, alcada)
+
+
+def _grafic_barres(titol, eix, series, unitat="enter", amplada=640, alcada=230, color=None):
+    return grafics_svg.barres({"titol": titol, "unitat": unitat, "eix_x": eix, "series": _series(series, color)},
+                              amplada, alcada)
 
 
 # ---------------------------------------------------------------- Espai de la marca
@@ -180,12 +190,16 @@ def m_resum(request: Request, marca_id: str):
     r = marques.resum(con, marca_id)
     h = r["historic"]
     eix = [x["nom"] for x in h]
+    color = marques.config(con, marca_id)["colors"]["principal"]
+    guia = marques.primers_passos(con, marca_id)
     return _pagina(request, "marca_resum.html", {
         **a, "r": r, "rec": marques.recomanacions(con, marca_id, r), "models": marques.per_model(con, marca_id)[:6],
-        "canals": marques.per_canal(con, marca_id), "blocs": marques.blocs_vistos(con, marca_id),
+        "canals": marques.per_canal(con, marca_id), "blocs": marques.blocs_vistos(con, marca_id), "guia": guia,
+        # Sense cap toc ni venda a l'històric, els gràfics serien línies planes a zero: no es mostren.
+        "amb_historic": any(x["tocs"] or x["vendes"] for x in h),
         "g_tocs": _grafic_linia("Tocs i persones per mes", eix, [("Tocs", [x["tocs"] for x in h]),
-                                                                 ("Persones", [x["persones"] for x in h])]),
-        "g_vendes": _grafic_barres("Peces venudes per mes", eix, [("Venudes", [x["vendes"] for x in h])]),
+                                                                 ("Persones", [x["persones"] for x in h])], color=color),
+        "g_vendes": _grafic_barres("Peces venudes per mes", eix, [("Venudes", [x["vendes"] for x in h])], color=color),
     }, "resum")
 
 
@@ -200,12 +214,14 @@ def m_historic(request: Request, marca_id: str, mesos: int = 12):
     # resum() dona 6 mesos; per a l'històric llarg el recalculem amb tots els mesos demanats.
     h = _historic_llarg(con, marca_id, ms)
     eix = [x["nom"] for x in h]
+    color = marques.config(con, marca_id)["colors"]["principal"]
     return _pagina(request, "marca_historic.html", {
         **a, "r": r, "h": h, "mesos": mesos, "fidels": marques.fidels_per_mes(con, marca_id, ms), "ms": ms,
-        "g_tocs": _grafic_linia("Tocs per mes", eix, [("Tocs", [x["tocs"] for x in h]), ("Persones", [x["persones"] for x in h])]),
-        "g_fotos": _grafic_barres("Fotos proposades per mes", eix, [("Fotos", [x["fotos"] for x in h])]),
+        "g_tocs": _grafic_linia("Tocs per mes", eix, [("Tocs", [x["tocs"] for x in h]), ("Persones", [x["persones"] for x in h])],
+                                color=color),
+        "g_fotos": _grafic_barres("Fotos proposades per mes", eix, [("Fotos", [x["fotos"] for x in h])], color=color),
         "g_vendes": _grafic_barres("Vendes per mes", eix, [("Venudes", [x["vendes"] for x in h]),
-                                                           ("Activades", [x["activades"] for x in h])]),
+                                                           ("Activades", [x["activades"] for x in h])], color=color),
     }, "historic")
 
 
@@ -902,6 +918,7 @@ def cervell(request: Request, prova: int = 0):
     usuaris = con.execute("SELECT marca_id, correu, nom, actiu FROM marca_usuari ORDER BY marca_id, correu").fetchall()
     return _pagina(request, "cervell.html", {
         **_cervell_ctx(request, a), "d": d, "prova": prova, "usuaris": usuaris,
+        "hi_ha_prova": marques.marca(con, "prova-hebra") is not None,
         "g_mesos": _grafic_linia("Totes les marques per mes", eix, [("Tocs", [m["tocs"] for m in d["mesos"]]),
                                                                     ("Persones", [m["persones"] for m in d["mesos"]])], amplada=720),
         "g_setmanes": _grafic_barres("% de tocs per setmana després de la venda (setmana 1 = 100)",
@@ -962,6 +979,7 @@ def cervell_prova(request: Request):
     nomes_admin(request)
     con = _con(request)
     if marques.marca(con, "prova-hebra"):
-        return _torna("/cervell/?prova=1", error="La marca de prova ja existeix")
+        marques.refes_prova(con)  # torna a generar les dades simulades; conserva configuració i accessos
+        return _torna("/cervell/?prova=1", ok="Dades de la marca de prova refetes (6 mesos simulats)")
     marques.omple_prova(con)
     return _torna("/cervell/?prova=1", ok="Marca de prova creada amb 6 mesos de dades simulades")

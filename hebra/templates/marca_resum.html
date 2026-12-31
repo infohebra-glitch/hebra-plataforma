@@ -3,6 +3,28 @@
 {% block cos %}
 <header class="mq-cap"><h1>Resum</h1><p>{{ r.mes.nom }} · comparat amb {{ r.mes_abans.nom }}</p></header>
 
+{% if not guia.acabat %}
+{# Guia del primer dia: en lloc d'una paret de zeros, què cal fer i en quin ordre. Desapareix quan tot està fet. #}
+<section class="mq-bloc mq-guia" aria-labelledby="guia-titol">
+  <div class="mq-guia-cap">
+    <h2 id="guia-titol">{% if guia.fets == 0 %}Benvinguts a Hebra{% else %}Gairebé a punt{% endif %}</h2>
+    <p class="mq-sub">{{ guia.fets }} de {{ guia.total }} passos fets. Amb tots quatre, la pàgina de cada peça ja es veu com una botiga i comencen a arribar dades.</p>
+    <div class="mq-progres" role="progressbar" aria-valuemin="0" aria-valuemax="{{ guia.total }}" aria-valuenow="{{ guia.fets }}"><i style="width: {{ (100 * guia.fets / guia.total)|round|int }}%"></i></div>
+  </div>
+  <ol class="mq-passos">
+    {% for p in guia.passos %}
+    <li class="{{ 'mq-fet' if p.fet }}">
+      <span class="mq-pas-n" aria-hidden="true">{% if p.fet %}✓{% else %}{{ loop.index }}{% endif %}</span>
+      <div><strong>{{ p.titol }}</strong><span>{{ 'Fet.' if p.fet else p.text }}</span></div>
+      {% if not p.fet %}<a class="mq-boto mq-boto-petit" href="{{ p.enllac }}">Fes-ho</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if guia.veure %}<p class="mq-nota"><a href="{{ guia.veure }}" target="_blank" rel="noopener">Mira com la veu una clienta al mòbil →</a></p>{% endif %}
+</section>
+{% endif %}
+
+{% if r.actives or amb_historic %}
 <section class="mq-kpis" aria-label="Xifres del mes">
   <div class="mq-kpi"><b>{{ r.actives|num }}</b><span>peces activades{% if r.lliures %} · {{ r.lliures }} per activar{% endif %}</span></div>
   <div class="mq-kpi"><b>{{ r.mes.tocs|num }}</b><span>tocs aquest mes{% if r.var_tocs is not none %} · <em class="{{ 'mq-pujada' if r.var_tocs >= 0 else 'mq-baixada' }}">{{ '+' if r.var_tocs >= 0 }}{{ r.var_tocs }} %</em>{% endif %}</span></div>
@@ -13,7 +35,9 @@
   <div class="mq-kpi mq-desk"><b>{{ r.persones|num }}</b><span>clients que es deixen recordar · {{ r.pct_perfil if r.pct_perfil is not none else 0 }} % amb perfil</span></div>
   <a class="mq-kpi mq-kpi-enllac" href="/m/{{ marca.id }}/comunitat"><b>{{ r.fotos_pendents }}</b><span>fotos per aprovar →</span></a>
 </section>
+{% endif %}
 
+{% if r.actives or amb_historic %}
 <section class="mq-bloc">
   <h2>Recomanacions per a {{ marca.nom }}</h2>
   <p class="mq-sub">Fetes a partir del vostre històric. S'actualitzen soles.</p>
@@ -23,13 +47,27 @@
   </ol>
   {% else %}<p class="mq-buit">Quan hi hagi tocs, aquí sortiran les recomanacions.</p>{% endif %}
 </section>
+{% endif %}
 
+{% if amb_historic %}
 <div class="mq-dues">
   <section class="mq-bloc"><h2>Tocs i persones per mes</h2><div class="mq-grafic">{{ g_tocs|safe }}</div>
     <p class="mq-nota">Persones: les clients que es deixen recordar, i una per peça per a la resta.</p></section>
   <section class="mq-bloc"><h2>Vendes per mes</h2><div class="mq-grafic">{{ g_vendes|safe }}</div>
     <p class="mq-nota">Peces marcades com a venudes a «Peces». <a href="/m/{{ marca.id }}/historic">Tot l'històric →</a></p></section>
 </div>
+{% else %}
+<section class="mq-bloc mq-que-veureu">
+  <h2>Què hi veureu</h2>
+  <p class="mq-sub">Quan les clients toquin les primeres peces, aquí apareixeran:</p>
+  <ul>
+    <li><strong>Quantes vegades es toca cada peça</strong> i quantes persones diferents ho fan, mes a mes.</li>
+    <li><strong>Quins models enganxen més</strong> i per quin canal s'han venut (Instagram, fires, botigues).</li>
+    <li><strong>Què llegeixen</strong>: la història, l'àlbum de fotos, la votació…</li>
+    <li><strong>Recomanacions</strong> fetes amb les vostres dades: quan publicar, què repetir al proper drop.</li>
+  </ul>
+</section>
+{% endif %}
 
 <div class="mq-dues">
   <section class="mq-bloc">
