@@ -1,0 +1,27 @@
+{% extends "marca_base.html" %}
+{% block titol %}{{ pf.c.alies or pf.codi }}{% endblock %}
+{% block cos %}
+<header class="mq-cap"><p><a href="/m/{{ marca.id }}/clients" class="mq-enllac">← Clients</a></p><h1>{{ pf.c.alies or pf.codi }}</h1>
+  <p>{{ pf.c.franja_edat or 'Edat no dita' }} · {{ pf.c.genere or 'gènere no dit' }} · {{ pf.c.zona or 'zona no dita' }}</p></header>
+<section class="mq-kpis">
+  <div class="mq-kpi"><b>{{ pf.tocs }}</b><span>tocs</span></div>
+  <div class="mq-kpi"><b>{{ pf.peces }}</b><span>peces diferents</span></div>
+  <div class="mq-kpi"><b>{{ pf.fotos|length }}</b><span>fotos proposades</span></div>
+  <div class="mq-kpi"><b>{{ (pf.primer or '')[:10] or '—' }}</b><span>primer cop · últim {{ (pf.darrer or '')[:10] or '—' }}</span></div>
+</section>
+<div class="mq-dues">
+  <section class="mq-bloc"><h2>El que més li interessa</h2>
+    {% if pf.models %}<h3>Models que toca</h3><ul class="mq-llista">{% for m, n in pf.models %}<li>{{ m }} <b>{{ n }}</b></li>{% endfor %}</ul>{% endif %}
+    {% if pf.blocs %}<h3>Què mira</h3><ul class="mq-llista">{% for b, n in pf.blocs %}<li>{{ b }} <b>{{ n }}</b></li>{% endfor %}</ul>{% endif %}
+    {% if pf.vot %}<h3>Ha votat</h3><p>{{ pf.vot }}</p>{% endif %}
+    {% if not pf.models and not pf.blocs %}<p class="mq-buit">Poques dades encara.</p>{% endif %}
+  </section>
+  <section class="mq-bloc"><h2>Fotos</h2>
+    {% if pf.fotos %}<ul class="mq-fotos mq-fotos-petites">{% for f in pf.fotos %}<li><img src="/m/img/{{ f.id }}" alt="Foto del client" loading="lazy"><small>{{ {'pendent': 'Per aprovar', 'aprovada': 'Publicada', 'rebutjada': 'Rebutjada'}[f.estat] }}</small></li>{% endfor %}</ul>
+    {% else %}<p class="mq-buit">Cap foto.</p>{% endif %}
+  </section>
+</div>
+<section class="mq-bloc"><h2>Activitat</h2>
+  <ul class="mq-entrades">{% for e in pf.events[:60] %}<li><span class="mq-etiqueta">{{ {'toc': 'Toc', 'bloc': 'Mira', 'vot': 'Vot', 'foto': 'Foto', 'perfil': 'Perfil', 'cim': 'Cim', 'reparacio': 'Reparació', 'regal_escrit': 'Regal', 'regal_vist': 'Regal obert', 'recorda': 'Es deixa recordar'}.get(e.tipus, e.tipus) }}</span> {{ e.model or '' }}{% if e.tipus == 'bloc' %} · {{ BLOCS.get(e.valor, e.valor) }}{% elif e.valor and e.tipus in ('vot', 'cim', 'reparacio') %} · {{ e.valor }}{% endif %} <small>{{ e.ts[:16]|replace('T', ' ') }}</small></li>{% endfor %}</ul>
+</section>
+{% endblock %}

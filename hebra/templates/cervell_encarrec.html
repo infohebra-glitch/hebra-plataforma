@@ -1,0 +1,72 @@
+{% extends "cervell_base.html" %}
+{% block titol %}{{ e.model_nom }} · {{ e.marca_nom }}{% endblock %}
+{% block cos %}
+<header class="mq-cap"><p><a href="/cervell/pagines" class="mq-enllac">← Pàgines per fer</a></p>
+  <h1>{{ e.model_nom }} <small>· {{ e.marca_nom }}</small></h1>
+  <p>{% if e.token %}Pàgina pròpia de la peça {{ e.numero }}{% else %}Pàgina de totes les peces del disseny{% endif %} · rebut el {{ e.creat[8:10] }}/{{ e.creat[5:7] }}/{{ e.creat[:4] }}
+    <span class="mq-ins mq-i-{{ e.estat }}">{{ e.estat_nom }}</span></p></header>
+
+<div class="mq-dues mq-dues-pagina">
+<section class="mq-bloc">
+  <h2>El que demana la marca</h2>
+  {% for par in (e.text or '').split('\n') if par.strip() %}<p>{{ par }}</p>{% else %}<p class="mq-buit">Sense text.</p>{% endfor %}
+  {% if e.enllacos %}<h3>Enllaços</h3><ul class="mq-llista">{% for l in e.enllacos.split('\n') if l.strip() %}<li>{% if l.strip().startswith('https://') %}<a href="{{ l.strip() }}" rel="noopener noreferrer" target="_blank">{{ l.strip() }}</a>{% else %}{{ l }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+  <h3>Material ({{ e.materials|length }})</h3>
+  {% if e.materials %}<ul class="mq-material">{% for mt in e.materials %}<li>
+    {% if mt.imatge %}<a href="/m/material/{{ mt.id }}?veure=1" target="_blank"><img src="/m/material/{{ mt.id }}?veure=1" alt="{{ mt.nom }}" loading="lazy"></a>{% else %}<a href="/m/material/{{ mt.id }}" class="mq-fitxer"><span>{{ mt.nom.rsplit('.', 1)[-1]|upper }}</span></a>{% endif %}
+    <small><a href="/m/material/{{ mt.id }}">{{ mt.nom }}</a> · {{ (mt.mida / 1048576)|round(1) }} MB</small></li>{% endfor %}</ul>
+  {% else %}<p class="mq-buit">Sense fitxers.</p>{% endif %}
+  {% if altres %}<h3>Altres enviaments d'aquest disseny</h3><ul class="mq-llista">{% for x in altres %}<li><a href="/cervell/pagines/{{ x.id }}">{{ x.creat[:10] }} · {{ x.estat_nom }} · {{ x.n_fitxers }} fitxers</a></li>{% endfor %}</ul>{% endif %}
+</section>
+
+<section class="mq-bloc">
+  <h2>Estat i missatge per a la marca</h2>
+  <form method="post" action="/cervell/pagines/{{ e.id }}/estat" class="mq-form">
+    <label>Estat<select name="estat">{% for k, v in estats.items() %}<option value="{{ k }}" {% if e.estat == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Missatge que veurà la marca (opcional)<textarea name="nota" rows="3" maxlength="1000">{{ e.nota_hebra or '' }}</textarea></label>
+    <button type="submit" class="mq-boto mq-sec">Desa l'estat</button>
+  </form>
+  {% if landing %}<p><a href="/m/{{ e.marca_id }}/pagines/{{ e.model_id }}/veure{% if e.token %}?token={{ e.token }}{% endif %}" class="mq-boto mq-sec" target="_blank">Previsualitza la pàgina</a></p>{% endif %}
+</section>
+</div>
+
+<section class="mq-bloc" id="editor">
+  <h2>La pàgina {% if landing %}<span class="mq-ins mq-i-{{ 'publicada' if landing.estat == 'publicada' else 'preparant' }}">{{ 'Publicada' if landing.estat == 'publicada' else 'Esborrany' }}</span>{% endif %}</h2>
+  <p class="mq-sub">Surt a dalt de tot de la pàgina de {% if e.token %}la peça {{ e.numero }}{% else %}totes les peces de «{{ e.model_nom }}»{% endif %}, amb els colors de {{ e.marca_nom }}. Pots fer servir directament les fotos que ha enviat la marca.</p>
+  <form method="post" action="/cervell/pagines/{{ e.id }}/pagina" enctype="multipart/form-data" class="mq-form mq-editor">
+    <label>Títol<input name="titol" maxlength="140" value="{{ landing.titol if landing }}"></label>
+    <label>Entradeta<textarea name="subtitol" rows="2" maxlength="400">{{ landing.subtitol if landing }}</textarea></label>
+
+    <fieldset class="mq-ed-foto"><legend>Foto de portada</legend>
+      {% if landing and landing.portada_id %}<img src="/m/li/{{ landing.portada_id }}" alt=""><input type="hidden" name="portada_id" value="{{ landing.portada_id }}"><label class="mq-check"><input type="checkbox" name="portada_id_treu" value="1"> Treu-la</label>{% endif %}
+      {% if fotos_material %}<label>De les fotos de la marca<select name="portada_material"><option value="">—</option>{% for mt in fotos_material %}<option value="{{ mt.id }}">{{ mt.nom }}</option>{% endfor %}</select></label>{% endif %}
+      <label>O puja'n una<input type="file" name="portada" accept="image/jpeg,image/png,image/webp"></label>
+    </fieldset>
+
+    {% for s in seccions %}{% set i = loop.index0 %}
+    <details class="mq-ed-seccio" {% if s.titol or s.text or loop.first %}open{% endif %}>
+      <summary>Secció {{ loop.index }}{% if s.titol %} · {{ s.titol }}{% endif %}</summary>
+      <label>Títol<input name="s{{ i }}_titol" maxlength="120" value="{{ s.titol or '' }}"></label>
+      <label>Text<textarea name="s{{ i }}_text" rows="4" maxlength="3000">{{ s.text or '' }}</textarea></label>
+      <div class="mq-ed-foto">
+        {% if s.imatge_id %}<img src="/m/li/{{ s.imatge_id }}" alt=""><input type="hidden" name="s{{ i }}_imatge_id" value="{{ s.imatge_id }}"><label class="mq-check"><input type="checkbox" name="s{{ i }}_imatge_id_treu" value="1"> Treu la foto</label>{% endif %}
+        {% if fotos_material %}<label>Foto de la marca<select name="s{{ i }}_material"><option value="">—</option>{% for mt in fotos_material %}<option value="{{ mt.id }}">{{ mt.nom }}</option>{% endfor %}</select></label>{% endif %}
+        <label>O puja'n una<input type="file" name="s{{ i }}_imatge" accept="image/jpeg,image/png,image/webp"></label>
+      </div>
+    </details>
+    {% endfor %}
+
+    <fieldset><legend>Galeria</legend>
+      {% if landing and landing.galeria %}<ul class="mq-material">{% for g in landing.galeria %}<li><img src="/m/li/{{ g }}" alt=""><input type="hidden" name="galeria_id" value="{{ g }}"><label class="mq-check"><input type="checkbox" name="galeria_treu" value="{{ g }}"> Treu</label></li>{% endfor %}</ul>{% endif %}
+      {% if fotos_material %}<p class="mq-sub">Afegeix fotos de la marca:</p><ul class="mq-material mq-tria">{% for mt in fotos_material %}<li><label><input type="checkbox" name="galeria_material" value="{{ mt.id }}"><img src="/m/material/{{ mt.id }}?veure=1" alt="{{ mt.nom }}" loading="lazy"></label></li>{% endfor %}</ul>{% endif %}
+      <label>O puja'n<input type="file" name="galeria" multiple accept="image/jpeg,image/png,image/webp"></label>
+    </fieldset>
+
+    <div class="mq-accions">
+      <button type="submit" name="accio" value="desa" class="mq-boto mq-sec">Desa l'esborrany</button>
+      <button type="submit" name="accio" value="publica" class="mq-boto">{% if landing and landing.estat == 'publicada' %}Desa i manté publicada{% else %}Publica-la a les peces{% endif %}</button>
+    </div>
+    {% if landing and landing.estat == 'publicada' %}<p class="mq-nota">«Desa l'esborrany» la treu de les peces fins que la tornis a publicar.</p>{% endif %}
+  </form>
+</section>
+{% endblock %}

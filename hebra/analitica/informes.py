@@ -29,7 +29,7 @@ TITOLS = {
     "mensual": "Informe mensual d'accions",
     "temporada": "Informe de fi de temporada",
     "pilot": "Informe final del pilot",
-    "mango": "Pilot de Mango",
+    "mango": "Informe per a la direcció",
 }
 DIES_LIMIT = {"diari": 1, "setmanal": 7, "mensual": 14, "temporada": 30, "pilot": 14, "mango": 14}
 PROVES_MOSTRA_PETITA = 100
@@ -81,7 +81,7 @@ def _motius(con, f) -> dict:
     if m["respostes"]:
         top = m["per_motiu"][0]
         text = (f"{m['respostes']} respostes ({base.pct_txt(m['taxa_resposta'])} de les sessions de fitxa). "
-                f"El motiu més citat: {base.MOTIUS.get(top['motiu'], top['motiu']).lower()} ({base.pct_txt(top['pct'])}).")
+                f"El motiu més citat: {base.nom_motiu(con, top['motiu']).lower()} ({base.pct_txt(top['pct'])}).")
     else:
         text = "Cap resposta al motiu de no compra al període."
     return _bloc("motius", "Per què no se l'emporten", text, m)

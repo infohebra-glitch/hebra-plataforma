@@ -8,7 +8,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useAmplada } from '../../lib/useApi';
 import { sostre, ticks } from '../../lib/escala';
 
-export interface Serie { clau: string; nom: string; classe: 's1' | 's2' | 's3'; valors: (number | null)[] }
+export interface Serie { clau: string; nom: string; classe: 's1' | 's2' | 's3'; valors: (number | null)[]; discontinua?: boolean }
 
 interface Props {
   titol: string;
@@ -23,10 +23,12 @@ interface Props {
   nomBanda?: string;
   maxY?: number;
   alcada?: number;
+  /** L'últim punt és un dia que encara no s'ha acabat (avui): el darrer tram va puntejat i diu «en curs». */
+  darrerEnCurs?: boolean;
 }
 
 
-export function SerieTemporal({ titol, x, etiquetaX, detallX = etiquetaX, series, formatY, formatValor, bandes, nomBanda, maxY, alcada = 240 }: Props) {
+export function SerieTemporal({ titol, x, etiquetaX: etiquetaBase, detallX: detallBase = etiquetaBase, series, formatY, formatValor, bandes, nomBanda, maxY, alcada = 240, darrerEnCurs = false }: Props) {
   const [ref, amplada] = useAmplada<HTMLDivElement>();
   const [actiu, setActiu] = useState<number | null>(null);
   const fv = formatValor ?? ((n: number | null) => (n === null ? '—' : formatY(n)));
@@ -36,6 +38,9 @@ export function SerieTemporal({ titol, x, etiquetaX, detallX = etiquetaX, series
   const h = alcada;
   const pw = w - m.e - m.d, ph = h - m.s - m.i;
   const n = x.length;
+  const enCurs = darrerEnCurs && n > 1;
+  const etiquetaX = (i: number) => (enCurs && i === n - 1 ? 'avui' : etiquetaBase(i));
+  const detallX = (i: number) => (enCurs && i === n - 1 ? `${detallBase(i)} · en curs, el dia no s’ha acabat` : detallBase(i));
   const tots = series.flatMap((s) => s.valors.filter((v): v is number => v !== null));
   const ymax = maxY ?? sostre(Math.max(0, ...tots) * 1.08);
   const pas = n > 1 ? pw / (n - 1) : 0;
@@ -44,14 +49,19 @@ export function SerieTemporal({ titol, x, etiquetaX, detallX = etiquetaX, series
   const ticksY = ticks(ymax);
   const cadaX = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(pw / 64))));
 
-  const cami = (s: Serie) => {
+  const cami = (s: Serie, fins = n) => {
     let d = '';
-    s.valors.forEach((v, i) => { if (v === null) return; d += `${d && s.valors[i - 1] !== null ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`; });
+    s.valors.forEach((v, i) => { if (v === null || i >= fins) return; d += `${d && s.valors[i - 1] !== null ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`; });
     return d;
+  };
+  // Tram d'avui (en curs): del penúltim al darrer punt, puntejat, perquè una baixada a mig dia no sembli una caiguda.
+  const tramEnCurs = (s: Serie) => {
+    const a = s.valors[n - 2], b = s.valors[n - 1];
+    return a === null || b === null ? '' : `M${px(n - 2).toFixed(1)},${py(a).toFixed(1)}L${px(n - 1).toFixed(1)},${py(b).toFixed(1)}`;
   };
 
   // Etiquetes directes al final, només si no es trepitgen (si no, ja hi ha la llegenda).
-  const finals = series.map((s) => {
+  const finals = series.filter((s) => !s.discontinua).map((s) => {
     let i = s.valors.length - 1;
     while (i >= 0 && s.valors[i] === null) i--;
     return i >= 0 ? { s, i, y: py(s.valors[i] as number) } : null;
@@ -74,8 +84,9 @@ export function SerieTemporal({ titol, x, etiquetaX, detallX = etiquetaX, series
   return (
     <figure className="grafic" style={{ margin: 0 }}>
       <ul className="llegenda">
-        {series.map((s) => <li key={s.clau}><span className={`clau-linia bg-${s.classe}`} aria-hidden="true" />{s.nom}</li>)}
+        {series.map((s) => <li key={s.clau}><span className={`clau-linia bg-${s.classe}${s.discontinua ? ' discontinua' : ''}`} aria-hidden="true" />{s.nom}</li>)}
         {bandes?.some(Boolean) && nomBanda && <li><span className="clau-banda" aria-hidden="true" />{nomBanda}</li>}
+        {enCurs && <li className="muted"><span className="clau-linia discontinua" aria-hidden="true" />Avui, en curs</li>}
       </ul>
       <div ref={ref} style={{ position: 'relative' }}>
         <svg width={w} height={h} role="img" aria-label={`${titol}. Fes servir les fletxes per recórrer els dies; les dades també són a la taula de sota.`} tabIndex={0} onKeyDown={tecla} onBlur={() => setActiu(null)}>
@@ -94,7 +105,12 @@ export function SerieTemporal({ titol, x, etiquetaX, detallX = etiquetaX, series
           {x.map((_, i) => (i % cadaX === 0 || i === n - 1) && (n - 1 - i >= cadaX / 2 || i === n - 1) && (
             <text key={`x${i}`} x={px(i)} y={h - 8} textAnchor="middle">{etiquetaX(i)}</text>
           ))}
-          {series.map((s) => <path key={s.clau} className={`linia ${s.classe}`} d={cami(s)} />)}
+          {series.map((s) => <path key={s.clau} className={`linia ${s.classe}${s.discontinua ? ' discontinua' : ''}`} d={cami(s, enCurs && !s.discontinua ? n - 1 : n)} />)}
+          {enCurs && series.filter((s) => !s.discontinua).map((s) => <path key={`${s.clau}-avui`} className={`linia ${s.classe} en-curs`} d={tramEnCurs(s)} />)}
+          {/* Si hi ha dies buits (p. ex. només dies de pluja), cada dia amb dades porta el seu punt. */}
+          {series.map((s) => s.valors.some((v) => v === null) && s.valors.map((v, i) => v !== null && (
+            <circle key={`${s.clau}-${i}`} className={`punt f${s.classe.slice(1)}${s.discontinua ? ' buit' : ''}`} cx={px(i)} cy={py(v)} r={3} />
+          )))}
           {finals.map((f) => f && (
             <g key={`f${f.s.clau}`}>
               <circle className={`punt f${f.s.classe.slice(1)}`} cx={px(f.i)} cy={f.y} r={4} />

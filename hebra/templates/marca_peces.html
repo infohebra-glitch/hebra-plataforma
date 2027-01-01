@@ -1,0 +1,71 @@
+{% extends "marca_base.html" %}
+{% block titol %}Peces{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>Peces</h1><p><a class="mq-boto" href="/m/{{ marca.id }}/activar">+ Activar una peça</a></p></header>
+
+<section class="mq-bloc">
+  <h2>Models</h2>
+  {% if models %}
+  <ul class="mq-models">
+    {% for m in models %}
+    <li>
+      {% if m.imatge_id %}<img src="/m/img/{{ m.imatge_id }}" alt="" loading="lazy">{% else %}<span class="mq-foto-buida" aria-hidden="true"></span>{% endif %}
+      <div><strong>{{ m.nom }}</strong><small>{{ m.colleccio }}{% if m.unitats %} · {{ m.actives }} de {{ m.unitats }} activades{% else %} · {{ m.actives }} activades{% endif %}</small></div>
+      <div class="mq-xifra"><b>{{ m.tocs }}</b><small>tocs</small></div>
+      <a href="?editar={{ m.id }}#model" class="mq-enllac">Edita</a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="mq-buit">Encara no hi ha cap model. Crea el primer aquí sota.</p>{% endif %}
+
+  <details class="mq-form-plegable" id="model" {% if edit or not models %}open{% endif %}>
+    <summary>{{ 'Edita «' ~ edit.nom ~ '»' if edit else '+ Nou model' }}</summary>
+    <form method="post" action="/m/{{ marca.id }}/models" enctype="multipart/form-data" class="mq-form">
+      {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+      <label>Nom del model<input name="nom" required maxlength="80" value="{{ edit.nom if edit }}"></label>
+      <div class="mq-fila">
+        <label>Drop o col·lecció<input name="colleccio" maxlength="60" value="{{ edit.colleccio if edit }}"></label>
+        <label>Peces del drop<input name="unitats" inputmode="numeric" pattern="[0-9]*" value="{{ edit.unitats if edit and edit.unitats }}"></label>
+      </div>
+      <label>Història d'aquest model<textarea name="historia" rows="3" maxlength="2000">{{ edit.historia if edit }}</textarea></label>
+      <label>Composició i cura<textarea name="composicio" rows="2" maxlength="600">{{ edit.composicio if edit }}</textarea></label>
+      {% for camp in c.camps %}<label>{{ camp.nom }}<input name="camp_{{ camp.id }}" maxlength="200" value="{{ edit_camps.get(camp.id, '') }}"></label>{% endfor %}
+      <label>Foto del model<input type="file" name="foto" accept="image/jpeg,image/png,image/webp"></label>
+      <div class="mq-accions"><button type="submit" class="mq-boto">Desa el model</button>{% if edit %}<a href="/m/{{ marca.id }}/peces" class="mq-enllac">Cancel·la</a>{% endif %}</div>
+    </form>
+    {% if edit %}<form method="post" action="/m/{{ marca.id }}/models/{{ edit.id }}/baixa"><button type="submit" class="mq-enllac mq-perill">Amaga aquest model</button></form>{% endif %}
+  </details>
+</section>
+
+<section class="mq-bloc">
+  <h2>Totes les peces</h2>
+  <form method="get" class="mq-filtres">
+    <label>Estat<select name="estat"><option value="">Totes</option>{% for e, t in (("activa", "Activades"), ("venuda", "Venudes"), ("baixa", "De baixa")) %}<option value="{{ e }}" {% if estat == e %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+    <label>Model<select name="model"><option value="">Tots</option>{% for m in models %}<option value="{{ m.id }}" {% if model_sel == m.id|string %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}</select></label>
+    <button type="submit" class="mq-boto mq-sec">Filtra</button>
+  </form>
+  {% if lliures %}<p class="mq-sub">{{ lliures }} etiquetes ja gravades esperen ser activades.</p>{% endif %}
+  {% if peces %}
+  <ul class="mq-peces">
+    {% for p in peces %}
+    <li>
+      <div class="mq-peca-cap"><strong>{{ p.model_nom or 'Sense model' }}{% if p.numero %} · {{ p.numero }}{% if p.unitats %}/{{ p.unitats }}{% endif %}{% endif %}</strong>
+        <span class="mq-etiqueta mq-e-{{ p.estat }}">{{ {'activa': 'Activada', 'venuda': 'Venuda', 'baixa': 'De baixa'}[p.estat] }}</span></div>
+      <small>{{ CANALS.get(p.canal, '—') }}{% if p.lloc %} · {{ p.lloc }}{% endif %} · {{ p.tocs }} tocs{% if p.darrer %} · últim {{ p.darrer[:10] }}{% endif %}{% if p.preu_eur %} · {{ p.preu_eur|num('eur') }}{% endif %}</small>
+      <div class="mq-peca-acc">
+        <a href="/t/{{ p.token }}" class="mq-enllac" target="_blank" rel="noopener">Veure la pàgina</a>
+        {% if p.estat == 'activa' %}
+        <details><summary class="mq-enllac">Marca venuda</summary>
+          <form method="post" action="/m/{{ marca.id }}/peces/{{ p.token }}/venuda" class="mq-form mq-mini">
+            <label>Preu (€)<input name="preu" inputmode="decimal" size="6"></label>
+            <label>Canal<select name="canal"><option value="">{{ CANALS.get(p.canal, '—') }}</option>{% for k, t in CANALS.items() %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+            <button type="submit" class="mq-boto">Desa</button>
+          </form></details>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="mq-buit">Cap peça amb aquest filtre.</p>{% endif %}
+</section>
+{% endblock %}

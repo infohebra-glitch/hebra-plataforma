@@ -1,10 +1,16 @@
 /** Noms en català dels codis que retorna l'API. */
 import type { EstatDecisio, EstatPeticio, Motiu, Seccio, TipusAlerta, TipusInforme } from '../api/types';
 
-export const MOTIUS: Record<Motiu, string> = {
-  talla: 'Talla', tall: 'Tall o patró', preu: 'Preu', color: 'Color', qualitat: 'Qualitat o teixit', nomes_mirava: 'Només mirava', altre: 'Altre',
+export const MOTIUS: Record<Exclude<Motiu, `p-${string}`>, string> = {
+  talla: 'Talla', tall: 'Tall o forma', preu: 'Preu', color: 'Color', qualitat: 'Qualitat o teixit', nomes_mirava: 'Només mirava', altre: 'Altre',
 };
-export const motiu = (m: string | null | undefined): string => (m ? MOTIUS[m as Motiu] ?? m : '—');
+/** Noms dels motius escrits per la marca («p-...»), tal com els retorna l'API. */
+const NOMS_PROPIS: Record<string, string> = {};
+export function registraNomsMotius(noms: Record<string, string> | undefined) { Object.assign(NOMS_PROPIS, noms ?? {}); }
+/** Si encara no en sabem el nom, «p-massa-llarg» es llegeix «Massa llarg». */
+const llegible = (id: string) => { const t = id.slice(2).replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
+export const motiu = (m: string | null | undefined): string =>
+  (m ? (MOTIUS as Record<string, string>)[m] ?? NOMS_PROPIS[m] ?? (m.startsWith('p-') ? llegible(m) : m) : '—');
 
 export const SECCIONS: Record<Seccio, string> = {
   origen: 'Origen', talles: 'Guia de talles', cura: 'Cura de la peça', preguntes: 'Preguntes', motiu: 'Per què no me l’emporto', peticio_talla: 'Demanar una altra talla',
@@ -32,7 +38,7 @@ export const INFORMES: { tipus: TipusInforme; nom: string; per: string; descripc
   { tipus: 'mensual', nom: 'Informe mensual d’accions', per: 'Direcció i producte', descripcio: 'Decisions amb resultat, conversió per categoria i talla, corba de talles, estoc parat, fitxa NFC, prova en curs i valor estimat.' },
   { tipus: 'temporada', nom: 'Fi de temporada', per: 'Producte i disseny', descripcio: 'Rànquing per família i model, feedback de disseny, corba recomanada, efecte de l’origen i unitats per país.' },
   { tipus: 'pilot', nom: 'Final del pilot', per: 'Direcció', descripcio: 'Criteris d’èxit, qualitat de la dada, proves contra compra, decisions, precisió d’estoc i què no podem afirmar.' },
-  { tipus: 'mango', nom: 'Pilot de Mango', per: 'Mango', descripcio: 'Els KPI del dossier i «l’últim metre de l’origen».' },
+  { tipus: 'mango', nom: 'Informe per a la direcció', per: 'Direcció', descripcio: 'Els KPI acordats per al pilot i «l’últim metre de l’origen».' },
 ];
 
 /** Els 25 insights (docs/ESPECIFICACIO.md), per enllaçar decisions i palanques. */
@@ -55,9 +61,14 @@ const ALTRES_CLAUS: Record<string, string> = { qualitat_dada: 'Qualitat de la da
 export const insight = (n: number | string | null | undefined): string => {
   if (n === null || n === undefined || n === '') return '—';
   const num = typeof n === 'number' ? n : /^\d+$/.test(n) ? Number(n) : CLAUS_INSIGHT[n];
-  if (num) return `${num}. ${INSIGHTS[num] ?? ''}`;
+  // Sense el número intern de l'insight: el client llegeix «Demanda perduda», no «7. Demanda perduda».
+  if (num) return INSIGHTS[num] ?? String(n);
   return ALTRES_CLAUS[n as string] ?? String(n).replace(/_/g, ' ');
 };
 
 /** Mínim de proves per grup per no marcar «Mostra petita». */
 export const MOSTRA_MINIMA = 30;
+
+/** Qui s'encarrega d'una acció: els codis curts que fa servir el motor es llegeixen sencers. */
+const RESPONSABLES: Record<string, string> = { BOT: 'Botiga', MKT: 'Màrqueting', PROD: 'Producte', DIR: 'Direcció', DIS: 'Disseny' };
+export const responsable = (r: string | null | undefined): string => (r ? RESPONSABLES[r.toUpperCase()] ?? r : '—');

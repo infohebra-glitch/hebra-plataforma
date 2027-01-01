@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+  <title>{{ landing.titol or m.nom }} · {{ marca.nom }}</title>
+  <link rel="stylesheet" href="/static/marques.css">
+</head>
+<body class="pc" style="--mq: {{ c.colors.principal }}; --pc-fons: {{ c.colors.fons }}; --pc-text: {{ c.colors.text }};">
+<main class="pc-main pc-ample">
+  <p class="pc-avis">{% if landing.estat == 'publicada' %}Així la veuen els vostres clients en tocar l'etiqueta.{% else %}Esborrany: encara no la veu ningú més.{% endif %}
+    <a href="/m/{{ marca.id }}/pagines/{{ m.id }}" class="pc-enllac">Torna</a></p>
+  <header class="pc-cap">{% if c.logo_id %}<img src="/m/img/{{ c.logo_id }}" alt="{{ marca.nom }}" class="pc-logo">{% else %}<span class="pc-nom">{{ marca.nom }}</span>{% endif %}</header>
+  {% include "_landing.html" %}
+</main>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends "marca_base.html" %}
+{% block titol %}Comunitat{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>Comunitat</h1><p>El que diuen i comparteixen els vostres clients</p></header>
+
+<section class="mq-bloc">
+  <h2>Fotos per aprovar <small>{{ fotos.pendent|length }}</small></h2>
+  <p class="mq-sub">Quan les aproves, surten a la pàgina de la peça perquè les vegin altres clients. Les pots compartir al vostre Instagram.</p>
+  {% if fotos.pendent %}
+  <ul class="mq-fotos">
+    {% for f in fotos.pendent %}
+    <li>
+      <img src="/m/img/{{ f.id }}" alt="Foto proposada per un client" loading="lazy">
+      <small>{{ f.model or '' }}{% if f.text %} · «{{ f.text }}»{% endif %}</small>
+      <div class="mq-dos-botons">
+        <form method="post" action="/m/{{ marca.id }}/fotos/{{ f.id }}"><input type="hidden" name="estat" value="aprovada"><button type="submit" class="mq-boto">Aprova</button></form>
+        <form method="post" action="/m/{{ marca.id }}/fotos/{{ f.id }}"><input type="hidden" name="estat" value="rebutjada"><button type="submit" class="mq-boto mq-sec">Rebutja</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="mq-buit">No n'hi ha cap de nova.</p>{% endif %}
+</section>
+
+<div class="mq-dues">
+  <section class="mq-bloc">
+    <h2>Votació{% if c.votacio.pregunta %}: {{ c.votacio.pregunta }}{% endif %}</h2>
+    {% if vots %}
+    <ul class="mq-barres">{% for v in vots %}<li><span>{{ v.opcio }}</span><span class="mq-barra"><i style="width: {{ v.pct }}%"></i></span><b>{{ v.pct }} % <small>({{ v.n }})</small></b></li>{% endfor %}</ul>
+    {% elif c.blocs.votacio %}<p class="mq-buit">Encara no hi ha vots.</p>
+    {% else %}<p class="mq-buit">La votació està amagada. L'activeu a <a href="/m/{{ marca.id }}/espai">El meu espai</a>.</p>{% endif %}
+  </section>
+  <section class="mq-bloc">
+    <h2>Quadern i reparacions</h2>
+    {% if entrades %}
+    <ul class="mq-entrades">
+      {% for e in entrades %}
+      <li><span class="mq-etiqueta">{{ 'Cim' if e.tipus == 'cim' else 'Reparació' }}</span> {{ e.text }} <small>{{ e.model or '' }}{% if e.numero %} {{ e.numero }}{% endif %} · {{ e.ts[:10] }}</small>
+        {% if e.tipus == 'reparacio' and e.estat == 'oberta' %}<form method="post" action="/m/{{ marca.id }}/entrades/{{ e.id }}"><button type="submit" class="mq-enllac">Feta</button></form>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="mq-buit">Res encara.</p>{% endif %}
+  </section>
+</div>
+
+<section class="mq-bloc">
+  <h2>Fotos publicades <small>{{ fotos.aprovada|length }}</small></h2>
+  {% if fotos.aprovada %}
+  <ul class="mq-fotos mq-fotos-petites">{% for f in fotos.aprovada %}<li><img src="/m/img/{{ f.id }}" alt="Foto d'un client" loading="lazy"><small>{{ f.model or '' }}</small></li>{% endfor %}</ul>
+  {% else %}<p class="mq-buit">Encara cap.</p>{% endif %}
+</section>
+{% endblock %}

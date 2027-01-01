@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ca">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>{{ marca.nom }}</title><link rel="stylesheet" href="/static/marques.css"></head>
+<body class="pc" style="--mq: {{ c.colors.principal }}; --pc-fons: {{ c.colors.fons }}; --pc-text: {{ c.colors.text }};">
+<main class="pc-main pc-centre">
+  {% if c.logo_id %}<img src="/m/img/{{ c.logo_id }}" alt="{{ marca.nom }}" class="pc-logo">{% else %}<p class="pc-nom">{{ marca.nom }}</p>{% endif %}
+  <h1 class="pc-titol">Aquesta peça encara no està activada</h1>
+  <p>Esta pieza aún no está activada · This piece is not active yet.</p>
+  <p class="pc-petit">Si ets de {{ marca.nom }}, <a href="/m/entra">entra al teu espai</a> i torna a tocar l'etiqueta.</p>
+</main>
+</body>
+</html>

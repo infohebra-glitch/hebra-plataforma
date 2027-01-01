@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+  <title>Entra · Hebra</title>
+  <link rel="stylesheet" href="/static/marques.css">
+</head>
+<body class="mq mq-entra" style="--mq: #14457D;">
+<main class="mq-entra-caixa">
+  <p class="mq-hebra">Hebra</p>
+  <h1>{{ titol or "Entra al teu espai" }}</h1>
+  {% if error %}<p class="mq-avis mq-err" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ accio or '/m/entra' }}" class="mq-form">
+    <input type="hidden" name="seg" value="{{ seg }}">
+    <label>Correu<input type="email" name="correu" autocomplete="username" required></label>
+    <label>Contrasenya<input type="password" name="contrasenya" autocomplete="current-password" required></label>
+    <button type="submit" class="mq-boto mq-gran">Entra</button>
+  </form>
+  <p class="mq-sub">No tens accés? Escriu a clientes@hebraia.com</p>
+</main>
+</body>
+</html>

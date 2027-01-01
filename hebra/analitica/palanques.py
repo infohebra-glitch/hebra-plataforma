@@ -110,10 +110,6 @@ def valor(con: sqlite3.Connection, f: Filtre) -> dict:
         "formula": "Unitats no produïdes d'un tall que no funciona × cost", "valor_eur": None,
         "detall": "Difícil de posar en euros: vegeu el feedback de disseny de l'informe de temporada.",
         "es_estimacio": True})
-    palanques.append({
-        "palanca": "Compliment a França", "insights": [24],
-        "formula": "Hores estalviades a la declaració Refashion × cost per hora", "valor_eur": None,
-        "detall": "Preparem les dades (historial de la peça), no fem la declaració.", "es_estimacio": True})
 
     return {"parametres": {"marge_peca": marge, "quota_mensual": quota, "pvp_mitja": pvp},
             "llindar_peces_mes": math.ceil(quota / marge) if marge else None,

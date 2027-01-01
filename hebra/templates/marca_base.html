@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>{% block titol %}{{ marca.nom }}{% endblock %} · Hebra</title>
+  <link rel="stylesheet" href="/static/marques.css">
+  <script src="/static/marques.js" defer></script>
+</head>
+<body class="mq" style="--mq: {{ c.colors.principal }};">
+<div class="mq-app">
+  <aside class="mq-menu" aria-label="Menú">
+    <div class="mq-marca">
+      {% if c.logo_id %}<img src="/m/img/{{ c.logo_id }}" alt="" class="mq-logo">{% else %}<span class="mq-inicial" aria-hidden="true">{{ marca.nom[:1] }}</span>{% endif %}
+      <div><strong>{{ marca.nom }}</strong><span>{{ nom }}{% if admin %} · Hebra{% endif %}</span></div>
+    </div>
+    <nav class="mq-nav">
+      {% set items = [("resum", "", "Resum"), ("peces", "peces", "Peces"), ("pagines", "pagines", "Pàgines"), ("activar", "activar", "Activar"), ("comunitat", "comunitat", "Comunitat"), ("clients", "clients", "Clients"), ("historic", "historic", "Històric"), ("espai", "espai", "El meu espai")] %}
+      {% for clau, ruta, text in items %}
+      <a href="/m/{{ marca.id }}/{{ ruta }}" {% if seccio == clau %}aria-current="page"{% endif %}>{{ text }}</a>
+      {% endfor %}
+    </nav>
+    <div class="mq-peu">
+      {% if admin %}<a href="/cervell/">← Cervell de Hebra</a>{% endif %}
+      <form method="post" action="/m/surt"><button type="submit" class="mq-enllac">Surt</button></form>
+    </div>
+  </aside>
+  <main class="mq-main">
+    {% if missatge %}<p class="mq-avis mq-ok" role="status">{{ missatge }}</p>{% endif %}
+    {% if error %}<p class="mq-avis mq-err" role="alert">{{ error }}</p>{% endif %}
+    {% block cos %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

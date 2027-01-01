@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ca">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Activar · {{ marca.nom }}</title><link rel="stylesheet" href="/static/marques.css"><script src="/static/marques.js" defer></script></head>
+<body class="mq" style="--mq: {{ c.colors.principal }};">
+<main class="mq-entra-caixa">
+  <p class="mq-hebra">{{ marca.nom }}</p>
+  <h1>Activa aquesta etiqueta</h1>
+  <p class="mq-sub">És una etiqueta nova. Tria a quina peça va.</p>
+  {% if error %}<p class="mq-avis mq-err" role="alert">{{ error }}</p>{% endif %}
+  {% if models %}
+  <form method="post" action="/t/{{ p.token }}/activa" class="mq-form" id="form-activa">
+    <label>Model<select name="model_id" required id="tria-model">{% for m in models %}<option value="{{ m.id }}" data-seguent="{{ seguents[m.id] }}">{{ m.nom }}{% if m.colleccio %} · {{ m.colleccio }}{% endif %}</option>{% endfor %}</select></label>
+    <label>Número de la peça<input name="numero" id="numero" inputmode="numeric" pattern="[0-9]*" value="{{ seguents[models[0].id] }}"></label>
+    <label>On es vendrà<select name="canal">{% for k, t in CANALS.items() %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+    <label>Lloc, si cal<input name="lloc" maxlength="80"></label>
+    <button type="submit" class="mq-boto mq-gran">Activa</button>
+  </form>
+  {% else %}<p class="mq-buit">Primer crea un model a <a href="/m/{{ marca.id }}/peces">Peces</a>.</p>{% endif %}
+</main>
+</body>
+</html>

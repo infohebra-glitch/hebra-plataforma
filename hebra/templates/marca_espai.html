@@ -1,0 +1,43 @@
+{% extends "marca_base.html" %}
+{% block titol %}El meu espai{% endblock %}
+{% block cos %}
+<header class="mq-cap"><h1>El meu espai</h1><p>Com es veu la pàgina de les vostres peces.{% if exemple %} <a href="/t/{{ exemple }}" target="_blank" rel="noopener">Veure-la →</a>{% endif %}</p></header>
+<form method="post" action="/m/{{ marca.id }}/espai" enctype="multipart/form-data" class="mq-form">
+<div class="mq-dues">
+  <section class="mq-bloc">
+    <h2>Marca</h2>
+    <div class="mq-logo-fila">
+      {% if c.logo_id %}<img src="/m/img/{{ c.logo_id }}" alt="Logo actual" class="mq-logo-gran">{% else %}<span class="mq-logo-gran mq-foto-buida" aria-hidden="true"></span>{% endif %}
+      <label>Logo<input type="file" name="logo" accept="image/jpeg,image/png,image/webp"></label>
+    </div>
+    <label>Frase curta<input name="eslogan" maxlength="120" value="{{ c.eslogan }}"></label>
+    <label>Instagram (sense @)<input name="instagram" maxlength="40" value="{{ c.instagram }}"></label>
+    <label>La vostra història<textarea name="historia" rows="5" maxlength="2000">{{ c.historia }}</textarea></label>
+    <h3>Colors</h3>
+    <div class="mq-colors">
+      <label>Principal<input type="color" name="color_principal" value="{{ c.colors.principal }}"></label>
+      <label>Fons<input type="color" name="color_fons" value="{{ c.colors.fons }}"></label>
+      <label>Text<input type="color" name="color_text" value="{{ c.colors.text }}"></label>
+    </div>
+    <fieldset class="mq-idiomes"><legend>Idiomes de la pàgina</legend>
+      {% for i in idiomes %}<label class="mq-check"><input type="checkbox" name="idiomes" value="{{ i }}" {% if i in c.idiomes %}checked{% endif %}> {{ {'ca': 'Català', 'es': 'Castellà', 'en': 'Anglès', 'fr': 'Francès'}[i] }}</label>{% endfor %}
+    </fieldset>
+  </section>
+  <section class="mq-bloc">
+    <h2>Què surt a la pàgina</h2>
+    <ul class="mq-interruptors">
+      {% for b, t in BLOCS.items() %}<li><label class="mq-check"><input type="checkbox" name="bloc_{{ b }}" value="1" {% if c.blocs[b] %}checked{% endif %}> {{ t }}</label></li>{% endfor %}
+    </ul>
+    <label>Camps propis (un per línia, p. ex. «Qui l'ha cosit»)<textarea name="camps" rows="3">{% for x in c.camps %}{{ x.nom }}
+{% endfor %}</textarea></label>
+    <h3>Votació</h3>
+    <label>Pregunta<input name="vot_pregunta" maxlength="120" value="{{ c.votacio.pregunta }}"></label>
+    <label>Opcions (una per línia, màxim 6)<textarea name="vot_opcions" rows="4">{% for o in c.votacio.opcions %}{{ o }}
+{% endfor %}</textarea></label>
+    <label>On la pots trobar (un punt de venda per línia)<textarea name="punts_venda" rows="4">{% for o in c.punts_venda %}{{ o }}
+{% endfor %}</textarea></label>
+  </section>
+</div>
+<p><button type="submit" class="mq-boto mq-gran">Desa els canvis</button></p>
+</form>
+{% endblock %}
