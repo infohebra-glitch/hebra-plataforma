@@ -11,7 +11,7 @@
    A la previsualització del tauler (`previsualitza`) no hi ha script ni formularis actius: no es registra res. #}
 {% set inactiu = 'disabled' if previsualitza else '' %}
 {% macro ocults() %}<input type="hidden" name="s" value="{{ s }}"><input type="hidden" name="b" value="{{ b }}"><input type="hidden" name="lang" value="{{ lang }}">{% endmacro %}
-{% macro url_idioma(i) %}{% if previsualitza %}/api/v2/fitxa/previsualitza?model={{ previsualitza.model|urlencode }}&botiga={{ previsualitza.botiga|urlencode }}&idioma={{ i }}{% if previsualitza.mode %}&mode={{ previsualitza.mode }}{% endif %}{% else %}/p/{{ p.token }}?b={{ b|urlencode }}&lang={{ i }}&s={{ s|urlencode }}{% endif %}{% endmacro %}
+{% macro url_idioma(i) %}{% if previsualitza %}/api/v2/fitxa/previsualitza?model={{ previsualitza.model|urlencode }}&botiga={{ previsualitza.botiga|urlencode }}&idioma={{ i }}{% if previsualitza.mode %}&mode={{ previsualitza.mode }}{% endif %}{% else %}/p/{{ p.token }}?b={{ b|urlencode }}&lang={{ i }}&s={{ s|urlencode }}{% if on.mode == 'casa' %}&m=casa{% endif %}{% endif %}{% endmacro %}
 {% macro estoc_talla(v) %}{% if accions.mostra_estoc == 'unitats' and v.estoc is not none %} · {{ v.estoc }} {{ t.unitats }}{% elif accions.mostra_estoc != 'no' and v.estoc == 0 %} ({{ t.no_disponible }}){% endif %}{% endmacro %}
 
 {# v0.8: dins del provador ja sabem la cabina (el lector hi té la peça): no cal escriure-la. #}
@@ -60,6 +60,7 @@
 <div class="fx-info">
 <section class="fx-full">
   {% if on.mode == 'dins' %}<p class="fx-provador" role="status">{{ t.dins|replace('{cabina}', on.cabina) }}</p>{% endif %}
+  {% if on.mode == 'casa' %}<p class="fx-provador fx-casa" role="status">{{ tm.casa }}</p>{% endif %}
   {% if p.marca %}<p class="fx-marca">{{ p.marca }}</p>{% endif %}
   <div class="fx-titol">
     <h1>{{ p.nom }}</h1>
@@ -75,6 +76,7 @@
     {% for v in p.talles %}<li class="{{ 'actual' if v.actual }}{{ ' esgotada' if v.estoc == 0 and accions.mostra_estoc != 'no' }}"{% if v.actual %} aria-current="true"{% endif %}>{{ v.talla }}</li>{% endfor %}
   </ul>
   {% elif p.talla %}<ul class="fx-talles"><li class="actual" aria-current="true">{{ p.talla }}</li></ul>{% endif %}
+  {% if p.ajust_provador %}<p class="fx-ajust fx-ajust-{{ p.ajust_provador.veredicte }}"><b>{{ p.ajust_provador.text }}</b><br><span class="petit muted">{{ p.ajust_provador.nota }}</span></p>{% endif %}
   {% if p.composicio or (p.fet_a and p.mostra_origen) %}
   <ul class="fx-fets">
     {% if p.composicio %}<li>{{ p.composicio[0].pct }}&nbsp;% {{ p.composicio[0].material|lower }}</li>{% endif %}
@@ -130,7 +132,7 @@
   {% endif %}
 </section>
 {% elif seccio == 'cura' and p.cura %}
-<details class="panell" data-seccio="cura">
+<details class="panell" data-seccio="cura" {{ 'open' if on.mode == 'casa' }}>
   <summary><h2>{{ t.cura }}</h2></summary>
   <ul>{% for c in p.cura %}<li>{{ c }}</li>{% endfor %}</ul>
 </details>
@@ -199,6 +201,12 @@
   {% if boto_talla %}<a class="boto" href="#demana">{{ t.altra_talla }}</a>{% endif %}
   {% if boto_atencio %}<a class="boto primari" href="#atencio">{{ t.assistencia }}</a>{% endif %}
 </nav>
+{% endif %}
+
+{% if not previsualitza and on.mode in ('fora', 'sempre') %}
+<p class="fx-moment"><a href="/p/{{ p.token }}?b={{ b|urlencode }}&lang={{ lang }}&s={{ s|urlencode }}&m=casa">{{ tm.enllac_casa }}</a></p>
+{% elif not previsualitza and on.mode == 'casa' %}
+<p class="fx-moment"><a href="/p/{{ p.token }}?b={{ b|urlencode }}&lang={{ lang }}&s={{ s|urlencode }}">{{ tm.enllac_botiga }}</a></p>
 {% endif %}
 
 <footer class="fitxa-peu">

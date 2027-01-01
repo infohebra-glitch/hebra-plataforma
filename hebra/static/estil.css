@@ -253,3 +253,10 @@ main.previa .fx-accions { position: sticky; transform: none; left: auto; width: 
 /* A la previsualització del tauler, sense barra de desplaçament dins el marc del mòbil. */
 html:has(main.previa) { scrollbar-width: none; }
 html:has(main.previa)::-webkit-scrollbar { display: none; }
+
+/* v0.11: com talla el model segons el provador, i enllaç a la fitxa «per a casa». */
+.fx-ajust { margin: 12px 0 0; padding: 10px 12px 10px 14px; border-left: 3px solid var(--accent); font-size: 14.5px; line-height: 1.45;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.fx-ajust .petit { font-size: 12.5px; }
+.fx-moment { margin: 22px 0 0; text-align: center; font-size: 14.5px; }
+.fx-moment a { color: var(--accent); text-underline-offset: 3px; }

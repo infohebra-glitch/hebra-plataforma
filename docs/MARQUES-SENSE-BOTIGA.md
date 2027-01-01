@@ -31,3 +31,7 @@ Espai per a marques que venen sense botiga física (Briss per Instagram, Nòmada
 ## Exportació
 - **Excel** (`/cervell/exporta.xlsx`, i cada marca la seva a Històric): portada amb xifres clau, comparativa, per mes, dissenys, canals, clients (codi anònim) i activitat. En català, amb filtres i formats.
 - CSV en brut (`/cervell/exporta.csv`) amb separador «;» i accents correctes per a Excel.
+
+## La pàgina segons el moment de la peça (v0.11)
+- Si la marca ha marcat la peça com a venuda, la pàgina saluda i reordena els blocs segons quant fa que és de la clienta: **nova** (fins a 14 dies: regal, composició, àlbum, perfil), **a casa** (fins a 6 mesos: àlbum, quadern, votació) i **fa mesos** (reparació, quadern, àlbum). Els blocs amagats continuen amagats. Codi a `hebra/moments.py`.
+- A les botigues, la fitxa NFC té l'enllaç «Ja és teva?» (`m=casa`): primer la cura i amb què combinar-la, sense botons de cabina. No es guarda res al mòbil; es compta un esdeveniment `moment` anònim.

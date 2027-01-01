@@ -348,7 +348,7 @@ export function pdfDemo(titol: string): string {
 // ── Fitxa NFC (A) ────────────────────────────────────────────────────────
 export const CONFIG_GENERAL: T.ConfigFitxa = {
   seccions: { ordre: ['talles', 'composicio', 'origen', 'cura', 'combina', 'faq'], visibles: { talles: true, composicio: true, origen: true, cura: true, combina: true, faq: true } },
-  accions: { demana_talla: true, demana_assistencia: true, per_que_no: true, mostra_estoc: 'disponibilitat' },
+  accions: { demana_talla: true, demana_assistencia: true, per_que_no: true, ajust_provador: true, mostra_estoc: 'disponibilitat' },
   idiomes: ['ca', 'es', 'fr', 'en'],
   textos: {
     benvinguda: { ca: 'Gràcies per provar-te una peça Hebra. Aquí tens tot el que cal saber.', es: 'Gracias por probarte una prenda Hebra. Aquí tienes todo lo que necesitas saber.' },

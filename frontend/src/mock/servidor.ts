@@ -220,6 +220,52 @@ function demandaPerduda(f: FiltreMock): T.DemandaPerduda {
   };
 }
 
+// v0.11: la demanda perduda en euros (preu × conversió del model) i com talla cada model.
+const PREU_CONV: Record<string, [number, number]> = { 'CL-24-NAT': [69, 0.41], 'VV-26-VRD': [89, 0.22], 'TX-26-IND': [79, 0.28], 'JM-24-GRF': [119, 0.35] };
+function vendesPerdudes(f: FiltreMock): T.VendesPerdudes {
+  const per_variant: T.VariantVendaPerduda[] = demandaPerduda(f).per_variant.map((v, i) => {
+    const [preu, c] = PREU_CONV[v.model] ?? [60, 0.3];
+    return { gtin: `0840000013${3456 + i}`, model: v.model, nom: v.nom, color: v.color, talla: v.talla, peticions: v.n,
+      preu, conversio: c, font: 'model' as const, eur: arr(v.n * preu * c, 2) };
+  }).sort((a, b) => b.eur - a.eur);
+  const total = per_variant.length ? arr(per_variant.reduce((s, x) => s + x.eur, 0), 2) : null;
+  const setm = dies(f.des, f.fins).filter((d) => dataLocal(d).getDay() === 1);
+  const setmanes = (setm.length ? setm : [f.des]).map((d, i, l) => ({ setmana: d, peticions: Math.round(per_variant.reduce((s, x) => s + x.peticions, 0) / l.length),
+    eur: total ? arr((total / l.length) * (0.7 + 0.15 * (i % 3)), 2) : 0 }));
+  const top = per_variant[0];
+  const fmt = (x: number) => Math.round(x).toLocaleString('ca-ES');
+  return {
+    periode: { des: f.des, fins: f.fins, dies: dies(f.des, f.fins).length }, total_eur: total,
+    peticions: per_variant.reduce((s, x) => s + x.peticions, 0), per_setmana_eur: total ? arr(total / nSetmanes(f), 2) : null,
+    per_variant, per_model: per_variant.map((x) => ({ model: x.model, nom: x.nom, peticions: x.peticions, eur: x.eur })), setmanes,
+    text: top && total ? `Has perdut uns ${fmt(total)} € per no tenir la talla que et demanaven. El que més: «${top.nom}» en ${top.talla}, ${fmt(top.eur)} €.` : 'Cap petició de talla sense estoc al període: no s’ha perdut cap venda per falta de talla.',
+    metode: 'Preu de la talla demanada × conversió prova → compra del model (o de la categoria, o de la botiga si hi ha poques proves). No compta qui no ho demana ni la peça del costat.',
+  };
+}
+
+function ajustTalla(f: FiltreMock): T.AjustTalla {
+  const k = Math.max(1, nSetmanes(f));
+  const def: [string, string, number, number, number][] = [
+    ['JM-24-GRF', 'Jersei de merino', 11, 0.15, 0.8], ['CL-24-NAT', 'Camisa de lli', 9.5, 0.28, 0.68],
+    ['TX-26-IND', 'Texans rectes', 12, 0.5, 0.42], ['VV-26-VRD', 'Vestit de viscosa', 5, 0.5, 0.42]];
+  const models: T.AjustModel[] = def.map(([model, nom, perSetm, mes, menys]) => {
+    const d = Math.round(perSetm * k), um = Math.round(d * mes), un = Math.round(d * menys);
+    const v: T.VeredicteAjust | null = d < 8 ? null : um / d >= 0.65 ? 'petit' : un / d >= 0.65 ? 'gran' : 'com_sempre';
+    const text = v === 'gran' ? `«${nom}» talla gran: ${Math.round((un / d) * 100)} % de qui dubta entre dues talles es queda la més petita (${d} sessions). Revisa el patró o avisa-ho a la fitxa i a la web.`
+      : v === 'petit' ? `«${nom}» talla petit: ${Math.round((um / d) * 100)} % de qui dubta es queda la més gran (${d} sessions).`
+        : v ? `«${nom}» talla com sempre: el dubte es reparteix (${d} sessions decisives).` : `«${nom}»: encara poques sessions decisives (${d}).`;
+    return { model, nom, sessions_model: d * 4, sessions_dubte: Math.round(d * 1.3), pct_dubte: 0.32, decisives: d, una_mes: um, una_menys: un,
+      pct_una_mes: d ? arr(um / d) : null, pct_una_menys: d ? arr(un / d) : null, motiu_talla: Math.round(d / 3), veredicte: v, mostra_petita: v === null, text };
+  });
+  const n = (v: T.VeredicteAjust | null) => models.filter((m) => m.veredicte === v).length;
+  const des = models.filter((m) => m.veredicte === 'petit' || m.veredicte === 'gran');
+  return {
+    periode: { des: f.des, fins: f.fins, dies: dies(f.des, f.fins).length }, minim_decisives: 8, llindar: 0.65,
+    resum: { petit: n('petit'), gran: n('gran'), com_sempre: n('com_sempre'), sense_dades: n(null) }, models,
+    text: des.length ? `${des.length} ${des.length === 1 ? 'model no talla' : 'models no tallen'} com sempre. El més clar: ${des[0].text}` : 'Encara no hi ha cap model amb 8 sessions decisives.',
+  };
+}
+
 function motius(f: FiltreMock): T.Motius {
   const tots = new Map<T.Motiu, number>();
   const factor = Math.max(0.3, nSetmanes(f) * (f.botigues.length / BOTIGUES.length));
@@ -510,6 +556,8 @@ export function respon(metode: string, url: URL, cos: unknown): Resposta {
       case '/models': return ok({ models: models(f) });
       case '/talles': return ok(tallesResp(f));
       case '/demanda-perduda': return ok(demandaPerduda(f));
+      case '/vendes-perdudes': return ok(vendesPerdudes(f));
+      case '/ajust-talla': return ok(ajustTalla(f));
       case '/motius': return ok(motius(f));
       case '/provador-online':
         if (u.rol === 'botiga') return error(403, 'No tens permís per a aquesta acció');

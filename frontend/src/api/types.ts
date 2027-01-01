@@ -218,8 +218,32 @@ export interface CorbaModel { model: string; nom: string; talles: TallaCorba[] }
 export interface Talles { taula: CellaTalla[]; no_quadra: NoQuadra[]; corba: CorbaModel[] }
 
 // ── GET /demanda-perduda ─────────────────────────────────────────────────
-export interface VariantPerduda { model: string; nom: string; color: string; talla: string; n: number; estoc: number }
-export interface DemandaPerduda { total: number; per_variant: VariantPerduda[]; text: string }
+export interface VariantPerduda { model: string; nom: string; color: string; talla: string; n: number; estoc: number; eur?: number | null }
+export interface DemandaPerduda { total: number; total_eur?: number | null; per_variant: VariantPerduda[]; text: string }
+
+// ── GET /vendes-perdudes (v0.11): la demanda perduda en euros ─────────────
+export interface VariantVendaPerduda {
+  gtin: string; model: string; nom: string; color: string; talla: string; peticions: number;
+  preu: number | null; conversio: number | null; font: 'model' | 'categoria' | 'botiga'; eur: number;
+}
+export interface VendesPerdudes {
+  periode: Periode; total_eur: number | null; peticions: number; per_setmana_eur: number | null;
+  per_variant: VariantVendaPerduda[]; per_model: { model: string; nom: string; peticions: number; eur: number }[];
+  setmanes: { setmana: string; peticions: number; eur: number }[]; text: string; metode: string;
+}
+
+// ── GET /ajust-talla (v0.11): com talla cada model segons el provador ─────
+export type VeredicteAjust = 'petit' | 'gran' | 'com_sempre';
+export interface AjustModel {
+  model: string; nom: string; sessions_model: number; sessions_dubte: number; pct_dubte: number | null;
+  decisives: number; una_mes: number; una_menys: number; pct_una_mes: number | null; pct_una_menys: number | null;
+  motiu_talla: number; veredicte: VeredicteAjust | null; mostra_petita: boolean; text: string;
+}
+export interface AjustTalla {
+  periode: Periode; minim_decisives: number; llindar: number;
+  resum: { petit: number; gran: number; com_sempre: number; sense_dades: number };
+  models: AjustModel[]; text: string;
+}
 
 // ── GET /motius ──────────────────────────────────────────────────────────
 export interface MotiusModel { model: string; nom: string; respostes: number; motius: Partial<Record<Motiu, number>> }
@@ -573,7 +597,7 @@ export interface MotiuPropi { id: IdPropi; text: TextIdiomes }
 export type MostraEstoc = 'no' | 'disponibilitat' | 'unitats';
 export interface ConfigFitxa {
   seccions: { ordre: SeccioFitxa[]; visibles: Partial<Record<SeccioFitxa, boolean>> };
-  accions: { demana_talla: boolean; demana_assistencia: boolean; per_que_no: boolean; mostra_estoc: MostraEstoc };
+  accions: { demana_talla: boolean; demana_assistencia: boolean; per_que_no: boolean; ajust_provador?: boolean; mostra_estoc: MostraEstoc };
   idiomes: string[];
   textos: { benvinguda?: Record<string, string>; peu?: Record<string, string> };
   'aparença': { color_principal: string; logo_data_url: string | null; nom_marca: string };

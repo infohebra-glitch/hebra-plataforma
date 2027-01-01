@@ -114,8 +114,11 @@ def demanda_perduda(con: sqlite3.Connection, f: Filtre) -> dict:
     perdudes = [p for p in base.peticions(con, f) if base.es_perduda(p)]
     per: Counter = Counter(p["gtin_demanat"] for p in perdudes)
     dades = {p["gtin_demanat"]: p for p in perdudes}
+    from .vendes_perdudes import eur_per_variant  # v0.11: cada variant amb els euros estimats
+    eur, total_eur = eur_per_variant(con, f)
     files = [{"model": dades[g]["model"], "nom": base.nom_model(info, dades[g]["model"]),
-              "color": dades[g]["color"], "talla": dades[g]["talla_demanada"], "n": n, "estoc": estoc.get(g)}
+              "color": dades[g]["color"], "talla": dades[g]["talla_demanada"], "n": n, "estoc": estoc.get(g),
+              "eur": eur.get(g)}
              for g, n in sorted(per.items(), key=lambda kv: (-kv[1], kv[0]))]
     total = len(perdudes)
     if not total:
@@ -124,4 +127,4 @@ def demanda_perduda(con: sqlite3.Connection, f: Filtre) -> dict:
         top = files[0]
         text = (f"{base.plural(total, 'petició', 'peticions')} de talles que no hi eren; "
                 f"{top['n']} {'era' if top['n'] == 1 else 'eren'} «{top['nom']}» en {top['talla']}.")
-    return {"total": total, "per_variant": files, "text": text}
+    return {"total": total, "total_eur": total_eur, "per_variant": files, "text": text}

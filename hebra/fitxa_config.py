@@ -25,7 +25,7 @@ IDIOMES = ("ca", "es", "fr", "en")
 SECCIONS = ("talles", "composicio", "origen", "cura", "combina", "faq")
 MOTIUS = ("talla", "tall", "preu", "color", "qualitat", "nomes_mirava", "altre")
 MODES_ESTOC = ("no", "disponibilitat", "unitats")
-ACCIONS_BOOL = ("demana_talla", "demana_assistencia", "per_que_no")
+ACCIONS_BOOL = ("demana_talla", "demana_assistencia", "per_que_no", "ajust_provador")
 TEXTOS = ("benvinguda", "peu")
 LOGO_MAX_BYTES = 100 * 1024
 # Seccions i motius propis de la marca (escrits a mà al tauler). Identificador «p-...».
@@ -39,6 +39,7 @@ GENERAL = "*"
 DEFECTE = {
     "seccions": {"ordre": list(SECCIONS), "visibles": {s: True for s in SECCIONS}},
     "accions": {"demana_talla": True, "demana_assistencia": True, "per_que_no": True,
+                "ajust_provador": True,  # v0.11: «Talla petit / gran / com sempre» calculat al provador
                 "mostra_estoc": "disponibilitat"},
     "idiomes": list(IDIOMES),
     "textos": {"benvinguda": {}, "peu": {}},
