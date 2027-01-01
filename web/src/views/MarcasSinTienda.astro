@@ -6,7 +6,7 @@ import { ui, path, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 // Precios públicos: true muestra el bloque de precio; false lo sustituye por «Te enviamos el precio en una página».
-const showPrices = true;
+const showPrices = false; // Decisió de l'Iscle (1-1-2027): preu només en privat
 const T = {
   es: {
     title: 'Para marcas sin tienda', kick: 'Marcas que venden online',
@@ -24,7 +24,7 @@ const T = {
     fitH: 'La talla, antes de la devolución.',
     fitP: 'En la venta online de moda, la talla es uno de los primeros motivos de devolución. La página de la prenda pregunta «¿Qué tal te queda?» cuando tu cliente ya la lleva puesta. Sumado modelo a modelo, te dice qué patrón corre pequeño antes de la próxima producción, y qué contar en tu web para que el siguiente acierte a la primera.',
     fitQ: 'Las respuestas son anónimas y se agregan por modelo. No sabemos quién responde.',
-    priceH: 'Precio claro, sin letra pequeña.',
+    priceH: 'Sin cuota y sin permanencia.',
     prices: [['Por prenda', '2 €', '/ etiqueta', 'Etiqueta, página de la prenda y panel de marca incluidos.'], ['Mantenimiento', '10 €', '/ mes', 'Por cada 100 etiquetas activas. Alojamiento, cambios de contenido y soporte.'], ['Ejemplo: 200 prendas', '400 €', 'una vez + 20 €/mes', 'Primer año: 640 €, unos 3,20 € por prenda.']],
     terms: ['Sin cuota de entrada', 'Sin permanencia', 'Empiezas con un solo drop', 'Página en varios idiomas', 'Datos agregados y anónimos'],
     priceNote: 'Precios sin IVA. La etiqueta sigue funcionando aunque la prenda cambie de dueño.',
@@ -53,7 +53,7 @@ const T = {
     fitH: 'La talla, abans de la devolució.',
     fitP: 'En la venda de moda en línia, la talla és un dels primers motius de devolució. La pàgina de la peça pregunta «Com et queda?» quan el teu client ja la porta posada. Sumat model a model, et diu quin patró va petit abans de la pròxima producció, i què explicar a la web perquè el següent l’encerti a la primera.',
     fitQ: 'Les respostes són anònimes i s’agreguen per model. No sabem qui respon.',
-    priceH: 'Preu clar, sense lletra petita.',
+    priceH: 'Sense quota i sense permanència.',
     prices: [['Per peça', '2 €', '/ etiqueta', 'Etiqueta, pàgina de la peça i tauler de marca inclosos.'], ['Manteniment', '10 €', '/ mes', 'Per cada 100 etiquetes actives. Allotjament, canvis de contingut i suport.'], ['Exemple: 200 peces', '400 €', 'un cop + 20 €/mes', 'Primer any: 640 €, uns 3,20 € per peça.']],
     terms: ['Sense quota d’entrada', 'Sense permanència', 'Comences amb un sol drop', 'Pàgina en diversos idiomes', 'Dades agregades i anònimes'],
     priceNote: 'Preus sense IVA. L’etiqueta continua funcionant encara que la peça canviï de propietari.',
@@ -82,7 +82,7 @@ const T = {
     fitH: 'Fit, before the return.',
     fitP: 'In online fashion, size is one of the top reasons for returns. The garment page asks “How does it fit?” once your customer is already wearing it. Added up style by style, it tells you which pattern runs small before the next production run, and what to say on your site so the next customer gets it right first time.',
     fitQ: 'Answers are anonymous and grouped by style. We don’t know who answers.',
-    priceH: 'Clear pricing, no small print.',
+    priceH: 'No setup fee, no minimum term.',
     prices: [['Per garment', '€2', '/ tag', 'Tag, garment page and brand dashboard included.'], ['Maintenance', '€10', '/ month', 'Per 100 active tags. Hosting, content changes and support.'], ['Example: 200 garments', '€400', 'once + €20/month', 'First year: €640, about €3.20 per garment.']],
     terms: ['No setup fee', 'No minimum term', 'Start with a single drop', 'Page in several languages', 'Aggregated, anonymous data'],
     priceNote: 'Prices exclude VAT. The tag keeps working even if the garment changes hands.',

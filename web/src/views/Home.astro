@@ -134,9 +134,9 @@ const N = {
   },
 }[lang];
 const O = {
-  es: { k: 'Sin tienda propia', h: '¿Vendes solo online?', p: 'Una etiqueta en cada prenda que tu cliente toca con el móvil: origen, cuidados, talla y «combina con». Desde 2 € por prenda, sin cuota.', a: 'Ver la propuesta para marcas sin tienda' },
-  ca: { k: 'Sense botiga pròpia', h: 'Només vens en línia?', p: 'Una etiqueta a cada peça que el teu client toca amb el mòbil: origen, cura, talla i «combina amb». Des de 2 € per peça, sense quota.', a: 'Veure la proposta per a marques sense botiga' },
-  en: { k: 'No store of your own', h: 'Selling online only?', p: 'A tag in every garment that your customer taps with a phone: origin, care, fit and “goes with”. From €2 per garment, no fee.', a: 'See the offer for brands without a store' },
+  es: { k: 'Sin tienda propia', h: '¿Vendes solo online?', p: 'Una etiqueta en cada prenda que tu cliente toca con el móvil: origen, cuidados, talla y «combina con». Sin cuota ni permanencia.', a: 'Ver la propuesta para marcas sin tienda' },
+  ca: { k: 'Sense botiga pròpia', h: 'Només vens en línia?', p: 'Una etiqueta a cada peça que el teu client toca amb el mòbil: origen, cura, talla i «combina amb». Sense quota ni permanència.', a: 'Veure la proposta per a marques sense botiga' },
+  en: { k: 'No store of your own', h: 'Selling online only?', p: 'A tag in every garment that your customer taps with a phone: origin, care, fit and “goes with”. No setup fee, no minimum term.', a: 'See the offer for brands without a store' },
 }[lang];
 const man = N.man.split(/(\[[^\]]+\])/).filter(Boolean).flatMap((part) =>
   part.startsWith('[') ? [{ w: part.slice(1, -1), hot: true }] : part.split(/(\s+)/).filter(Boolean).map((w) => ({ w, hot: false }))
