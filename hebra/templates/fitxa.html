@@ -139,7 +139,7 @@
   <h2>{{ p.titol_combina }}</h2>
   {% if p.nota_combina %}<p class="petit muted">{{ p.nota_combina }}</p>{% endif %}
   <ul class="look">
-    <li class="look-actual"><span class="look-img{{ ' fx-sencera' if p.imatge.fons or p.imatge.silueta }}"{% if p.imatge.fons %} style="--fons: {{ p.imatge.fons }}"{% endif %}><img src="{{ p.imatge.url }}" alt="" loading="lazy" width="400" height="500"></span><span class="look-nom">{{ p.nom }}</span></li>
+    {# Només les peces que combinen: la que tens a la mà ja és a dalt (abans hi sortia repetida). #}
     {% for c in p.combina %}<li><span class="look-img{{ ' fx-sencera' if c.imatge.fons or c.imatge.silueta }}"{% if c.imatge.fons %} style="--fons: {{ c.imatge.fons }}"{% endif %}><img src="{{ c.imatge.url }}" alt="{{ c.nom }}" loading="lazy" width="400" height="500"></span>
       <span class="look-nom">{{ c.nom }}</span>{% if c.color or c.preu %}<span class="look-dades">{{ c.color }}{% if c.color and c.preu %} · {% endif %}{% if c.preu %}{{ '%.0f'|format(c.preu) }} €{% endif %}</span>{% endif %}</li>{% endfor %}
   </ul>
@@ -204,6 +204,7 @@
 <footer class="fitxa-peu">
   {% if peu %}<p>{{ peu }}</p>{% endif %}
   <p class="muted">{{ t.privacitat }}</p>
+  {% if ap.nom_marca and ap.nom_marca != 'Hebra' %}<p class="muted petit">amb <strong>Hebra</strong></p>{% endif %}
 </footer>
 </div>
 {% if not previsualitza %}

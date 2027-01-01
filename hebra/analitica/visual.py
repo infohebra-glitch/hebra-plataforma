@@ -29,12 +29,13 @@ def panorama(con: sqlite3.Connection, f: Filtre) -> dict:
     vendes = base.vendes(con, f)
     pet = base.peticions(con, f)
 
-    # 1. Embut: tocs a la fitxa NFC -> proves -> compres després de provar
+    # 1. Embut: peces provades -> tocs a la fitxa NFC -> peticions de talla -> compres després de provar.
+    # Comença per les proves: els tocs són menys que les proves i, posats primer, donaven «335 % dels tocs».
     tocs = len({e["sessio_nfc"] for e in base.nfc(con, f, "obre_fitxa")})
     compres = sum(p["venuda"] for p in proves)
     embut = [
-        {"clau": "tocs", "nom": "Tocs a la fitxa NFC", "n": tocs},
         {"clau": "proves", "nom": "Peces provades", "n": len(proves)},
+        {"clau": "tocs", "nom": "Tocs a la fitxa NFC", "n": tocs},
         {"clau": "peticions", "nom": "Peticions de talla", "n": len(pet)},
         {"clau": "compres", "nom": "Compres després de provar", "n": compres},
     ]

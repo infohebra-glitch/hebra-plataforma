@@ -186,7 +186,6 @@ body:has(main.fitxa) { background: #F9F9F9; }
 .fitxa .look-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
 .fitxa .look a:hover .look-img img { transform: scale(1.03); }
 .fitxa .look-img.fx-sencera img { object-fit: contain; padding: 8%; }
-.fitxa .look-actual .look-img { box-shadow: inset 0 0 0 2px var(--fg); }
 .fitxa .look-nom { font-size: 14px; font-weight: 600; line-height: 1.25; margin-top: 6px; }
 .fitxa .look-dades { font-size: 13px; color: var(--muted); }
 

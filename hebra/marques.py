@@ -24,6 +24,7 @@ import secrets
 import sqlite3
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from . import auth, temps
 
@@ -870,28 +871,41 @@ def omple_prova(con: sqlite3.Connection, marca_id: str = "prova-hebra", llavor: 
     if not existent:
         crea_marca(con, marca_id, "Marca de prova", {
             "colors": {"principal": "#C2185B", "fons": "#FDF3F7", "text": "#2A2627"},
-            "eslogan": "Dades simulades per veure com queda el tauler",
+            "eslogan": "Peces fetes a mà, en sèries numerades",
             "blocs": {b: True for b in BLOCS},
             "votacio": {"pregunta": "Quin vols al proper drop?", "opcions": ["Ratlles blanques", "Verd bosc", "Estrelles"]},
         }, prova=True)
-    noms = [("Necky Puntets rosa", "Drop 03", 30), ("Necky Gris neu", "Drop 03", 30), ("Necky Fúcsia", "Drop 04", 40),
-            ("Necky Edició fira", "Fira de Nadal", 20)]
-    mids = [desa_model(con, marca_id, n, c, u, historia="Cosit a mà, en una sèrie numerada.",
-                       composicio="Forro polar reciclat. Rentar a 30 °C.") for n, c, u in noms]
+    # Models amb foto real de producte (dades/fotos-prova): la demo mai ensenya requadres buits ni colors plans.
+    noms = [("Camisa de lli", "Primavera 2026", 30, "CL-24-NAT", "100 % lli. Rentar a 30 °C."),
+            ("Jersei de llana merino", "Hivern 2026", 30, "JM-24-GRF", "100 % llana merino. Rentar a mà."),
+            ("Faldilla de llana", "Hivern 2026", 40, "FL-25-GRS", "80 % llana, 20 % poliamida. Rentar a 30 °C."),
+            ("Vestit de viscosa", "Edició fira", 20, "VV-26-VRD", "100 % viscosa. Rentar a 30 °C.")]
+    mids = []
+    for n, c, u, foto, compo in noms:
+        mid = desa_model(con, marca_id, n, c, u, historia="Cosit a mà, en una sèrie numerada.", composicio=compo)
+        dades_foto = _foto_prova(foto)
+        if dades_foto:
+            con.execute("UPDATE marca_model SET imatge_id = ? WHERE id = ?",
+                        (desa_imatge_marca(con, marca_id, "model", dades_foto), mid))
+        mids.append(mid)
     clientes_ids = [nova_clienta(con, marca_id) for _ in range(60)]
     for cid in clientes_ids[:30]:
         desa_perfil(con, marca_id, cid, rnd.choice(["18-24", "25-34", "25-34", "35-44", "45-54"]),
                     rnd.choice(["dona", "dona", "dona", "home", "no"]), rnd.choice(["Baqueira", "La Molina", "Masella",
                                                                                      "Barcelona", "Lleida"]))
     pes_model = [5, 3, 4, 2]
+    numeros = [0] * len(mids)  # numeració per model («12 de 30»), mai per sobre de les unitats del drop
     for i in range(120):
         mi = rnd.choices(range(4), pes_model)[0]
+        if numeros[mi] >= noms[mi][2]:
+            mi = min(range(len(mids)), key=lambda k: numeros[k] / noms[k][2])
+        numeros[mi] += 1
         t = nova_peca(con, marca_id, "lot" if i % 2 else "demanda")
         dies_enrere = rnd.randint(5, 175)
         quan = datetime.combine(avui - timedelta(days=dies_enrere), datetime.min.time()) + timedelta(hours=rnd.randint(9, 21))
         canal = rnd.choices(["instagram", "fira", "botiga", "web"], [6, 2, 2, 1])[0]
         con.execute("UPDATE marca_peca SET model_id = ?, numero = ?, canal = ?, estat = 'activa', activada = ? WHERE token = ?",
-                    (mids[mi], i + 1, canal, quan.isoformat(timespec="seconds"), t))
+                    (mids[mi], numeros[mi], canal, quan.isoformat(timespec="seconds"), t))
         registra(con, marca_id, "activa", token=t, valor=canal, ts=quan.isoformat(timespec="seconds"))
         if rnd.random() < 0.8:
             venda = quan + timedelta(days=rnd.randint(0, 4))
@@ -911,10 +925,12 @@ def omple_prova(con: sqlite3.Connection, marca_id: str = "prova-hebra", llavor: 
                             registra(con, marca_id, "bloc", token=t, clienta_id=dona, visita=vis, valor=b,
                                      ts=tt.isoformat(timespec="seconds"))
                     if dona and rnd.random() < 0.12:
+                        foto = _png_prova(rnd, noms[mi][3])
                         con.execute("""INSERT INTO marca_imatge (marca_id, tipus, token, clienta_id, estat, dades, mime, ts)
-                                       VALUES (?, 'clienta', ?, ?, ?, ?, 'image/png', ?)""",
+                                       VALUES (?, 'clienta', ?, ?, ?, ?, ?, ?)""",
                                     (marca_id, t, dona, rnd.choice(["aprovada", "aprovada", "pendent", "rebutjada"]),
-                                     _png_prova(rnd), tt.isoformat(timespec="seconds")))
+                                     foto, "image/jpeg" if foto[:2] == b"\xff\xd8" else "image/png",
+                                     tt.isoformat(timespec="seconds")))
                         registra(con, marca_id, "foto", token=t, clienta_id=dona, ts=tt.isoformat(timespec="seconds"))
                     if dona and rnd.random() < 0.15:
                         registra(con, marca_id, "vot", token=t, clienta_id=dona,
@@ -927,13 +943,47 @@ def omple_prova(con: sqlite3.Connection, marca_id: str = "prova-hebra", llavor: 
     return marca_id
 
 
-def _png_prova(rnd) -> bytes:
-    """Un quadrat de color pla (foto de prova, sense cap persona)."""
+def refes_prova(con: sqlite3.Connection, marca_id: str = "prova-hebra") -> str:
+    """Torna a generar les dades d'una marca de prova (p. ex. després d'una millora de les dades de prova).
+    Conserva la marca, la configuració i els accessos; mai toca una marca real."""
+    m = marca(con, marca_id)
+    if m is None:
+        return omple_prova(con, marca_id)
+    if not m["prova"]:
+        raise ValueError("Aquesta marca és real: només es poden refer les dades d'una marca de prova")
+    cfg = json.loads(m["config_json"] or "{}")
+    if cfg.get("eslogan") == "Dades simulades per veure com queda el tauler":  # text antic, es veia a la pàgina
+        cfg["eslogan"] = "Peces fetes a mà, en sèries numerades"
+        con.execute("UPDATE marca SET config_json = ? WHERE id = ?", (json.dumps(cfg, ensure_ascii=False), marca_id))
+    for taula in ("marca_landing_imatge", "marca_landing", "marca_material", "marca_encarrec", "marca_entrada",
+                  "marca_event", "marca_imatge", "marca_peca", "marca_clienta", "marca_model"):
+        con.execute(f"DELETE FROM {taula} WHERE marca_id = ?", (marca_id,))  # noqa: S608 (noms fixos)
+    con.commit()
+    return omple_prova(con, marca_id)
+
+
+def _foto_prova(codi: str) -> bytes | None:
+    """Foto de producte de les dades de prova (no és de cap marca real)."""
+    f = Path(__file__).resolve().parent.parent / "dades" / "fotos-prova" / f"{codi}.jpg"
+    return f.read_bytes() if f.exists() else None
+
+
+def _png_prova(rnd, codi: str = "") -> bytes:
+    """Foto de prova per a l'àlbum: un retall a l'atzar de la foto del model (sense cap persona).
+    Si no hi ha la foto, un quadrat de color pla."""
     import io
     from PIL import Image
-    im = Image.new("RGB", (60, 80), rnd.choice([(246, 211, 225), (222, 220, 219), (240, 169, 200), (233, 198, 214)]))
     b = io.BytesIO()
-    im.save(b, "PNG")
+    dades = _foto_prova(codi) if codi else None
+    if dades:
+        im = Image.open(io.BytesIO(dades)).convert("RGB")
+        w, h = im.size
+        z = rnd.uniform(0.55, 0.85)
+        cw, ch = int(w * z), int(w * z * 1.25) if w * z * 1.25 <= h else h
+        x, y = rnd.randint(0, w - cw), rnd.randint(0, max(0, h - ch))
+        im.crop((x, y, x + cw, y + ch)).resize((480, 600)).save(b, "JPEG", quality=80)
+        return b.getvalue()
+    Image.new("RGB", (60, 80), rnd.choice([(246, 211, 225), (222, 220, 219), (240, 169, 200), (233, 198, 214)])).save(b, "PNG")
     return b.getvalue()
 
 
@@ -1019,3 +1069,30 @@ def tria_idioma(lang: str | None, accept: str | None, oferts: list[str]) -> str:
         if codi in oferts:
             return codi
     return oferts[0] if oferts else "ca"
+
+
+def primers_passos(con: sqlite3.Connection, marca_id: str) -> dict:
+    """Guia del primer dia (auditoria 31-12-2026): què ha de fer una marca nova perquè la seva pàgina
+    sigui bonica i comencin a arribar dades. Cada pas sap si ja està fet."""
+    c = config(con, marca_id)
+    n_models = con.execute("SELECT COUNT(*) FROM marca_model WHERE marca_id = ? AND actiu = 1", (marca_id,)).fetchone()[0]
+    amb_foto = con.execute("SELECT COUNT(*) FROM marca_model WHERE marca_id = ? AND actiu = 1 AND imatge_id IS NOT NULL",
+                           (marca_id,)).fetchone()[0]
+    activa = con.execute("""SELECT token FROM marca_peca WHERE marca_id = ? AND estat IN ('activa', 'venuda')
+                            ORDER BY activada DESC LIMIT 1""", (marca_id,)).fetchone()
+    passos = [
+        {"clau": "aparenca", "titol": "Posa-hi el logo i els colors", "fet": bool(c.get("logo_id")),
+         "text": "És el primer que veuran les vostres clients en tocar l'etiqueta.", "enllac": f"/m/{marca_id}/espai"},
+        {"clau": "historia", "titol": "Explica la vostra història", "fet": bool((c.get("historia") or "").strip()),
+         "text": "Dues o tres frases: qui sou, on feu les peces i per què. És la part que més es llegeix.",
+         "enllac": f"/m/{marca_id}/espai"},
+        {"clau": "model", "titol": "Crea el primer model amb foto", "fet": amb_foto > 0,
+         "text": ("Ja teniu models, però cap amb foto: una peça sense foto es veu buida." if n_models
+                  else "El nom, la col·lecció i una bona foto de la peça."), "enllac": f"/m/{marca_id}/peces"},
+        {"clau": "activa", "titol": "Activa la primera peça", "fet": activa is not None,
+         "text": "Grava l'etiqueta i lliga-la a un model. A partir d'aquí, cada toc compta.",
+         "enllac": f"/m/{marca_id}/activar"},
+    ]
+    fets = sum(p["fet"] for p in passos)
+    return {"passos": passos, "fets": fets, "total": len(passos), "acabat": fets == len(passos),
+            "veure": f"/t/{activa['token']}" if activa else None}

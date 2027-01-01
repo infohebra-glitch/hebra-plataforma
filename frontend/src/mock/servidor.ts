@@ -333,7 +333,6 @@ function valor(): T.Valor {
       { palanca: 'Menys rebaixes', insights: [3, 14, 15], formula: 'Unitats detectades a temps × PVP × (descompte evitat − descompte final)', valor_eur: 40 * pvp * 0.3, detall: `40 u × ${fmt(pvp)} € × (40 % − 10 %) per temporada`, es_estimacio: true },
       { palanca: 'Millor recompra', insights: [5, 6], formula: 'Unitats sobrants evitades per talla × cost unitari × % que s’hauria liquidat', valor_eur: 30 * 25 * 0.6, detall: '30 u × 25 € × 60 % per comanda', es_estimacio: true },
       { palanca: 'Disseny', insights: [8, 22], formula: 'Unitats no produïdes d’un tall que no funciona × cost', valor_eur: null, detall: 'Difícil de posar en euros', es_estimacio: true },
-      { palanca: 'Compliment a França', insights: [24], formula: 'Hores estalviades a la declaració Refashion × cost per hora', valor_eur: null, detall: 'Preparem les dades; no fem la declaració', es_estimacio: true },
     ],
   };
 }
@@ -371,7 +370,7 @@ function informe(f: FiltreMock, tipus: T.TipusInforme): T.Informe | null {
     ],
     mango: [xifres, origen, { id: 'ultim_metre', titol: 'L’últim metre de l’origen', text: 'El 23 % dels tocs de la fitxa obren la secció d’origen.', dades: fitxaNfc(f).seccions } ],
   };
-  const titols: Record<T.TipusInforme, string> = { diari: 'Resum diari', setmanal: 'Informe setmanal', mensual: 'Informe mensual d’accions', temporada: 'Informe de fi de temporada', pilot: 'Informe final del pilot', mango: 'Pilot de Mango' };
+  const titols: Record<T.TipusInforme, string> = { diari: 'Resum diari', setmanal: 'Informe setmanal', mensual: 'Informe mensual d’accions', temporada: 'Informe de fi de temporada', pilot: 'Informe final del pilot', mango: 'Informe per a la direcció' };
   if (!blocsPer[tipus]) return null;
   return { tipus, titol: titols[tipus], periode: r.periode, blocs: blocsPer[tipus], accio: r.accio, avisos, ...V3.graficsInforme(f, tipus) };
 }
@@ -424,8 +423,8 @@ function panorama(f: FiltreMock): T.Panorama {
   return {
     periode: { des: f.des, fins: f.fins }, dies: ds,
     embut: [
-      { clau: 'tocs', nom: 'Tocs a la fitxa NFC', n: tocs },
       { clau: 'proves', nom: 'Peces provades', n: proves },
+      { clau: 'tocs', nom: 'Tocs a la fitxa NFC', n: tocs },
       { clau: 'peticions', nom: 'Peticions de talla', n: Math.round(proves * 0.11) },
       { clau: 'compres', nom: 'Compres després de provar', n: compres },
     ],

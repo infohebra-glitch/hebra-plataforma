@@ -297,3 +297,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .pc-ample > :not(.ld):not(.pc-cap):not(.pc-avis) { max-width: 620px; margin-left: auto; margin-right: auto; }
   .pc-ample > .pc-numero-sol { display: table; }
 }
+
+/* Guia del primer dia (auditoria 31-12-2026) */
+.mq-guia { border: 1px solid color-mix(in srgb, var(--mq) 35%, #fff); background: color-mix(in srgb, var(--mq) 5%, #fff); }
+.mq-guia-cap h2 { margin-bottom: 4px; }
+.mq-progres { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--mq) 14%, #fff); overflow: hidden; margin: 10px 0 16px; }
+.mq-progres i { display: block; height: 100%; background: var(--mq); border-radius: 99px; }
+.mq-passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.mq-passos li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--linia); border-radius: 12px; padding: 12px 14px; }
+.mq-passos li div { display: grid; gap: 2px; }
+.mq-passos li span:not(.mq-pas-n) { font-size: 14px; color: #3A3736; }
+.mq-pas-n { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; border: 2px solid var(--mq); color: var(--mq); }
+.mq-passos li.mq-fet { opacity: .7; }
+.mq-passos li.mq-fet .mq-pas-n { background: var(--mq); color: #fff; }
+.mq-boto.mq-boto-petit { min-height: 38px; padding: 0 14px; font-size: 14px; }
+.mq-que-veureu ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+@media (min-width: 900px) { .mq-passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
