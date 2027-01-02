@@ -54,6 +54,6 @@ La part bona és que la fitxa d’una peça no ha d’esperar al 2029. Si ja exi
 
 ## El que fem a Hebra
 
-A Hebra cosim una etiqueta a cada peça que el client toca amb el mòbil per obrir-ne la fitxa: composició, cura i origen etapa a etapa, dient d’on surt cada dada. Serveix avui, a la botiga i a casa, i està pensada per servir demà com a passaport amb la mateixa etiqueta. Si vens en línia i no tens botiga, mira [la proposta per a marques sense botiga](/ca/marcas-sin-tienda/).
+A Hebra cosim una etiqueta a cada peça que el client toca amb el mòbil per obrir-ne la fitxa: composició, cura i origen etapa a etapa, dient d’on surt cada dada. Serveix avui, a la botiga i a casa, i està pensada per servir demà com a passaport amb la mateixa etiqueta. Si vens en línia i no tens botiga, mira [la proposta per a marques sense botiga](/ca/marques-sense-botiga/).
 
 *Aquest article és divulgatiu i no és assessorament legal. Les dates marcades com a previsió poden canviar. Fonts: Comissió Europea (consulta del 15-12-2026 sobre l’ecodisseny de la roba), estudis preparatoris del JRC en esborrany (desembre del 2026) i Reglament (UE) 2024/1781. Actualitzat a 31 de desembre de 2026.*
