@@ -52,7 +52,7 @@ const T = {
 }[lang];
 const contact = path(lang, '/contacto/#piloto');
 ---
-<Base title={T.title} lang={lang} route="/piloto/" description={T.desc}>
+<Base title={T.title} lang={lang} route="/piloto/" description={T.desc} faq={T.faqs as [string, string][]}>
   <header class="page-head">
     <div class="wrap">
       <p class="crumb"><a href={path(lang, '/')}>{ui[lang].home}</a> / {T.title}</p>

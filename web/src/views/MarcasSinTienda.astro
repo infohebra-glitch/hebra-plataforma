@@ -1,0 +1,279 @@
+---
+// Página para marcas que venden online y no tienen tienda propia: etiqueta NFC cosida, página de cada prenda y panel.
+// Base: clients-sense-botiga/Hebra - Propuesta para marcas sin tienda.pdf (31-12-2026).
+import Base from '../layouts/Base.astro';
+import { ui, path, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+// Precios públicos: true muestra el bloque de precio; false lo sustituye por «Te enviamos el precio en una página».
+const showPrices = false; // Decisió de l'Iscle (1-1-2027): preu només en privat
+const T = {
+  es: {
+    heroAlt: 'Una mano acerca el móvil a una prenda azul para abrir su página', poloAlt: 'Polo azul noche doblado',
+    title: 'Para marcas sin tienda', kick: 'Marcas que venden online',
+    desc: 'Una etiqueta NFC cosida en cada prenda: tu cliente la toca con el móvil y abre su página. Tú ganas un canal directo y datos de uso, talla y origen.',
+    h1: 'Tu prenda se va con el cliente. Ahora tú te vas con ella.',
+    lead: 'Una etiqueta cosida en cada prenda. Tu cliente la toca con el móvil y se abre la página de esa prenda, sin app ni QR. Tú ganas un canal directo con quien la lleva y datos que hoy no ves.',
+    cta: 'Probarlo en mi próximo drop', cta2: 'Ver una ficha de ejemplo',
+    howH: 'Cómo funciona.',
+    how: [['Etiquetamos', 'Te enviamos las etiquetas listas para coser o planchar en la prenda. Elegimos el formato según el tejido y lo probamos con tu prenda antes del drop.'], ['Montamos la página', 'Nos pasas textos, fotos y fichas. Creamos la página de cada modelo con tu logo, tus colores y en varios idiomas.'], ['Tu cliente toca', 'Desde casa, en el gimnasio o meses después. Basta acercar el móvil a la etiqueta. Tú lo ves todo en tu panel.']],
+    seeH: 'Lo que ve tu cliente.',
+    see: ['La historia del diseño y del taller donde se hizo', 'Composición, origen y cuidados de esa prenda', '«Combina con»: enlaces a tu tienda online', 'Fotos de otros clientes que la llevan, si tú las apruebas', 'Repetir talla o pedir otro color en un toque', 'Ventajas: garantía, reparación o un código para un amigo'],
+    youH: 'Lo que ves tú.',
+    you: ['Qué modelos se usan de verdad, y cuánto tiempo después de la compra', 'Cómo queda la talla, modelo a modelo', 'Qué miran: origen, cuidados o combinaciones', 'Cuántos vuelven a tu web desde la prenda', 'Un perfil voluntario (franja de edad y zona), sin datos personales', 'Contenido de tus clientes listo para tus redes'],
+    phone: { brand: 'Tu marca', name: 'Polo técnico 100 g', ref: 'Azul noche · Talla M', made: 'Hecho en Barcelona', madeP: 'Cortado y cosido en un taller de Barcelona. Conoce a quien lo hizo.', fitQ: '¿Qué tal te queda la talla?', fit: ['Pequeña', 'Perfecta', 'Grande'], combo: 'Combina con', comboItems: ['Pantalón técnico', 'Gorra ligera'], again: 'Repetir en otro color', cap: 'Ejemplo ilustrativo de la página de una prenda.' },
+    fitH: 'La talla, antes de la devolución.',
+    fitP: 'En la venta online de moda, la talla es uno de los primeros motivos de devolución. La página de la prenda pregunta «¿Qué tal te queda?» cuando tu cliente ya la lleva puesta. Sumado modelo a modelo, te dice qué patrón corre pequeño antes de la próxima producción, y qué contar en tu web para que el siguiente acierte a la primera.',
+    fitQ: 'Las respuestas son anónimas y se agregan por modelo. No sabemos quién responde.',
+    priceH: 'Sin cuota y sin permanencia.',
+    prices: [['Por prenda', '2 €', '/ etiqueta', 'Etiqueta, página de la prenda y panel de marca incluidos.'], ['Mantenimiento', '10 €', '/ mes', 'Por cada 100 etiquetas activas. Alojamiento, cambios de contenido y soporte.'], ['Ejemplo: 200 prendas', '400 €', 'una vez + 20 €/mes', 'Primer año: 640 €, unos 3,20 € por prenda.']],
+    terms: ['Sin cuota de entrada', 'Sin permanencia', 'Empiezas con un solo drop', 'Página en varios idiomas', 'Datos agregados y anónimos'],
+    priceNote: 'Precios sin IVA. La etiqueta sigue funcionando aunque la prenda cambie de dueño.',
+    noPrice: 'Te enviamos el precio en una página, sin cuota de entrada ni permanencia. Empiezas con un solo drop.',
+    dppH: 'Y, de paso, preparada para el pasaporte digital.',
+    dppP: 'Europa prepara un pasaporte digital para cada prenda: composición, origen, cuidados y reparación accesibles desde la propia pieza. Si la página de tu prenda ya existe, llegas con el trabajo hecho y con algo que la norma no te dará: saber si contar tu historia te hace vender.',
+    dppL: 'Qué sabemos del pasaporte digital a final de 2026',
+    faqH: 'Preguntas frecuentes.',
+    faqs: [['¿Mi cliente necesita una app?', 'No. Los móviles actuales leen la etiqueta al acercarlos y abren la página en el navegador.'], ['¿La etiqueta aguanta los lavados?', 'Usamos etiquetas textiles pensadas para coser o planchar. Antes del drop la probamos con tu tejido y tu forma de lavado.'], ['¿Qué datos de mis clientes guardáis?', 'Ninguno personal. Contamos toques y respuestas por modelo. El perfil de edad y zona es voluntario y nunca se liga a un nombre, un correo o una compra.'], ['¿Puedo cambiar el contenido después?', 'Sí. Los cambios de textos, fotos y enlaces están incluidos en el mantenimiento. La etiqueta no cambia: cambia la página.'], ['¿Qué pasa si la prenda se revende?', 'La etiqueta sigue funcionando. El nuevo dueño ve la historia de la prenda y tú sabes que sigue viva.'], ['¿Hay un mínimo?', 'No. Puedes empezar con un solo modelo o un solo drop y ampliar cuando veas los datos.']],
+    endH: '¿Lo probamos con tu próximo drop?', end: 'Una llamada de 20 minutos y te enseñamos la página funcionando, con una prenda parecida a la tuya.',
+    endCta: 'Hablemos de mi marca',
+  },
+  ca: {
+    heroAlt: 'Una mà acosta el mòbil a una peça blava per obrir-ne la pàgina', poloAlt: 'Polo blau nit doblegat',
+    title: 'Per a marques sense botiga', kick: 'Marques que venen en línia',
+    desc: 'Una etiqueta NFC cosida a cada peça: el teu client la toca amb el mòbil i n’obre la pàgina. Tu guanyes un canal directe i dades d’ús, talla i origen.',
+    h1: 'La teva peça se’n va amb el client. Ara tu te’n vas amb ella.',
+    lead: 'Una etiqueta cosida a cada peça. El teu client la toca amb el mòbil i s’obre la pàgina d’aquella peça, sense app ni QR. Tu guanyes un canal directe amb qui la porta i dades que avui no veus.',
+    cta: 'Provar-ho al meu pròxim drop', cta2: 'Veure una fitxa d’exemple',
+    howH: 'Com funciona.',
+    how: [['Etiquetem', 'T’enviem les etiquetes a punt per cosir o planxar a la peça. Triem el format segons el teixit i el provem amb la teva peça abans del drop.'], ['Muntem la pàgina', 'Ens passes textos, fotos i fitxes. Creem la pàgina de cada model amb el teu logo, els teus colors i en diversos idiomes.'], ['El teu client toca', 'Des de casa, al gimnàs o mesos després. N’hi ha prou d’acostar el mòbil a l’etiqueta. Tu ho veus tot al teu tauler.']],
+    seeH: 'El que veu el teu client.',
+    see: ['La història del disseny i del taller on es va fer', 'Composició, origen i cura d’aquella peça', '«Combina amb»: enllaços a la teva botiga en línia', 'Fotos d’altres clients que la porten, si tu les aproves', 'Repetir talla o demanar un altre color amb un toc', 'Avantatges: garantia, reparació o un codi per a un amic'],
+    youH: 'El que veus tu.',
+    you: ['Quins models es fan servir de veritat, i quant temps després de la compra', 'Com queda la talla, model a model', 'Què miren: origen, cura o combinacions', 'Quants tornen a la teva web des de la peça', 'Un perfil voluntari (franja d’edat i zona), sense dades personals', 'Contingut dels teus clients a punt per a les teves xarxes'],
+    phone: { brand: 'La teva marca', name: 'Polo tècnic 100 g', ref: 'Blau nit · Talla M', made: 'Fet a Barcelona', madeP: 'Tallat i cosit en un taller de Barcelona. Coneix qui l’ha fet.', fitQ: 'Com et queda la talla?', fit: ['Petita', 'Perfecta', 'Gran'], combo: 'Combina amb', comboItems: ['Pantaló tècnic', 'Gorra lleugera'], again: 'Repetir en un altre color', cap: 'Exemple il·lustratiu de la pàgina d’una peça.' },
+    fitH: 'La talla, abans de la devolució.',
+    fitP: 'En la venda de moda en línia, la talla és un dels primers motius de devolució. La pàgina de la peça pregunta «Com et queda?» quan el teu client ja la porta posada. Sumat model a model, et diu quin patró va petit abans de la pròxima producció, i què explicar a la web perquè el següent l’encerti a la primera.',
+    fitQ: 'Les respostes són anònimes i s’agreguen per model. No sabem qui respon.',
+    priceH: 'Sense quota i sense permanència.',
+    prices: [['Per peça', '2 €', '/ etiqueta', 'Etiqueta, pàgina de la peça i tauler de marca inclosos.'], ['Manteniment', '10 €', '/ mes', 'Per cada 100 etiquetes actives. Allotjament, canvis de contingut i suport.'], ['Exemple: 200 peces', '400 €', 'un cop + 20 €/mes', 'Primer any: 640 €, uns 3,20 € per peça.']],
+    terms: ['Sense quota d’entrada', 'Sense permanència', 'Comences amb un sol drop', 'Pàgina en diversos idiomes', 'Dades agregades i anònimes'],
+    priceNote: 'Preus sense IVA. L’etiqueta continua funcionant encara que la peça canviï de propietari.',
+    noPrice: 'T’enviem el preu en una pàgina, sense quota d’entrada ni permanència. Comences amb un sol drop.',
+    dppH: 'I, de passada, preparada per al passaport digital.',
+    dppP: 'Europa prepara un passaport digital per a cada peça: composició, origen, cura i reparació accessibles des de la mateixa peça. Si la pàgina de la teva peça ja existeix, hi arribes amb la feina feta i amb una cosa que la norma no et donarà: saber si explicar la teva història et fa vendre.',
+    dppL: 'Què sabem del passaport digital a final del 2026',
+    faqH: 'Preguntes freqüents.',
+    faqs: [['El meu client necessita una app?', 'No. Els mòbils actuals llegeixen l’etiqueta en acostar-los i obren la pàgina al navegador.'], ['L’etiqueta aguanta els rentats?', 'Fem servir etiquetes tèxtils pensades per cosir o planxar. Abans del drop la provem amb el teu teixit i la teva manera de rentar.'], ['Quines dades dels meus clients guardeu?', 'Cap de personal. Comptem tocs i respostes per model. El perfil d’edat i zona és voluntari i mai no es lliga a un nom, un correu o una compra.'], ['Puc canviar el contingut després?', 'Sí. Els canvis de textos, fotos i enllaços estan inclosos al manteniment. L’etiqueta no canvia: canvia la pàgina.'], ['Què passa si la peça es revèn?', 'L’etiqueta continua funcionant. El nou propietari veu la història de la peça i tu saps que continua viva.'], ['Hi ha un mínim?', 'No. Pots començar amb un sol model o un sol drop i ampliar quan vegis les dades.']],
+    endH: 'Ho provem al teu pròxim drop?', end: 'Una trucada de 20 minuts i t’ensenyem la pàgina funcionant, amb una peça semblant a la teva.',
+    endCta: 'Parlem de la meva marca',
+  },
+  en: {
+    heroAlt: 'A hand holds a phone to a blue garment to open its page', poloAlt: 'Folded night-blue polo',
+    title: 'For brands without a store', kick: 'Brands that sell online',
+    desc: 'An NFC tag sewn into every garment: your customer taps it with a phone and its page opens. You gain a direct channel plus wear, fit and origin data.',
+    h1: 'Your garment leaves with the customer. Now you go with it.',
+    lead: 'A tag sewn into every garment. Your customer taps it with a phone and that garment’s page opens, with no app and no QR code. You gain a direct channel to whoever wears it, and data you can’t see today.',
+    cta: 'Try it on my next drop', cta2: 'See an example garment page',
+    howH: 'How it works.',
+    how: [['We tag', 'We send you tags ready to sew or iron onto the garment. We choose the format for your fabric and test it on your garment before the drop.'], ['We build the page', 'You send us texts, photos and product sheets. We build each style’s page with your logo, your colours and in several languages.'], ['Your customer taps', 'At home, at the gym or months later. They just hold the phone to the tag. You see it all in your dashboard.']],
+    seeH: 'What your customer sees.',
+    see: ['The story of the design and the workshop where it was made', 'That garment’s composition, origin and care', '“Goes with”: links to your online store', 'Photos of other customers wearing it, if you approve them', 'Reorder the size or another colour in one tap', 'Perks: warranty, repairs or a code for a friend'],
+    youH: 'What you see.',
+    you: ['Which styles actually get worn, and how long after purchase', 'How the size fits, style by style', 'What they look at: origin, care or combinations', 'How many come back to your site from the garment', 'A voluntary profile (age band and area), with no personal data', 'Customer content ready for your social channels'],
+    phone: { brand: 'Your brand', name: 'Technical polo 100 g', ref: 'Night blue · Size M', made: 'Made in Barcelona', madeP: 'Cut and sewn in a Barcelona workshop. Meet the people who made it.', fitQ: 'How does the size fit?', fit: ['Small', 'Just right', 'Large'], combo: 'Goes with', comboItems: ['Technical trousers', 'Light cap'], again: 'Get it in another colour', cap: 'Illustrative example of a garment page.' },
+    fitH: 'Fit, before the return.',
+    fitP: 'In online fashion, size is one of the top reasons for returns. The garment page asks “How does it fit?” once your customer is already wearing it. Added up style by style, it tells you which pattern runs small before the next production run, and what to say on your site so the next customer gets it right first time.',
+    fitQ: 'Answers are anonymous and grouped by style. We don’t know who answers.',
+    priceH: 'No setup fee, no minimum term.',
+    prices: [['Per garment', '€2', '/ tag', 'Tag, garment page and brand dashboard included.'], ['Maintenance', '€10', '/ month', 'Per 100 active tags. Hosting, content changes and support.'], ['Example: 200 garments', '€400', 'once + €20/month', 'First year: €640, about €3.20 per garment.']],
+    terms: ['No setup fee', 'No minimum term', 'Start with a single drop', 'Page in several languages', 'Aggregated, anonymous data'],
+    priceNote: 'Prices exclude VAT. The tag keeps working even if the garment changes hands.',
+    noPrice: 'We send you the price on one page, with no setup fee and no minimum term. You start with a single drop.',
+    dppH: 'And ready for the digital product passport.',
+    dppP: 'Europe is preparing a digital passport for every garment: composition, origin, care and repair, reachable from the garment itself. If your garment’s page already exists, you arrive with the work done and with something the law won’t give you: knowing whether telling your story helps you sell.',
+    dppL: 'What we know about the digital passport at the end of 2026',
+    faqH: 'Frequently asked questions.',
+    faqs: [['Does my customer need an app?', 'No. Today’s phones read the tag when held close and open the page in the browser.'], ['Does the tag survive washing?', 'We use textile tags made to be sewn or ironed on. Before the drop we test them with your fabric and your washing instructions.'], ['What customer data do you keep?', 'No personal data. We count taps and answers per style. The age and area profile is voluntary and never linked to a name, an email or a purchase.'], ['Can I change the content later?', 'Yes. Changes to texts, photos and links are included in maintenance. The tag stays the same: the page changes.'], ['What if the garment is resold?', 'The tag keeps working. The new owner sees the garment’s story and you know it’s still in use.'], ['Is there a minimum?', 'No. You can start with a single style or a single drop and grow once you see the data.']],
+    endH: 'Shall we try it on your next drop?', end: 'A 20-minute call and we’ll show you the page working, on a garment like yours.',
+    endCta: 'Let’s talk about my brand',
+  },
+}[lang];
+const contact = path(lang, '/contacto/#online');
+const P = T.phone;
+---
+<Base title={T.title} lang={lang} route="/marcas-sin-tienda/" description={T.desc} faq={T.faqs}>
+  <header class="page-head hero-photo">
+    <img class="hp-bg" src="/img/sense-botiga/toc-mobil.webp" alt={T.heroAlt} width="736" height="981" fetchpriority="high" decoding="async" />
+    <div class="wrap">
+      <p class="crumb"><a href={path(lang, '/')}>{ui[lang].home}</a> / {T.title}</p>
+      <p class="kick head-kick">{T.kick}</p>
+      <h1 data-split>{T.h1}</h1>
+      <p class="lead">{T.lead}</p>
+      <div class="actions">
+        <a class="btn" href={contact}>{T.cta}</a>
+        <a class="btn ghost" href={path(lang, '/p/demo/')}>{T.cta2}</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap split">
+      <h2 data-reveal>{T.howH}</h2>
+      <ol class="rows steps stack" data-reveal>
+        {T.how.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="band perla">
+    <div class="wrap mst-grid">
+      <figure class="mini" data-reveal>
+        <div class="mini-phone" role="img" aria-label={`${P.cap} ${P.name}, ${P.made}`}>
+          <div class="mini-screen" aria-hidden="true">
+            <p class="mini-brand">{P.brand}</p>
+            <img class="mini-photo" src="/img/sense-botiga/polo-blau.webp" alt={T.poloAlt} width="600" height="450" loading="lazy" decoding="async" />
+            <p class="mini-name">{P.name}</p>
+            <p class="mini-ref">{P.ref}</p>
+            <div class="mini-card"><b>{P.made}</b><span>{P.madeP}</span></div>
+            <div class="mini-card"><b>{P.fitQ}</b><span class="mini-fit">{P.fit.map((f, i) => <i class={i === 1 ? 'on' : ''}>{f}</i>)}</span></div>
+            <div class="mini-card"><b>{P.combo}</b><span>{P.comboItems.join(' · ')}</span></div>
+            <p class="mini-btn">{P.again}</p>
+          </div>
+        </div>
+        <figcaption class="small quiet">{P.cap}</figcaption>
+      </figure>
+      <div class="lists">
+        <div data-reveal>
+          <h2>{T.seeH}</h2>
+          <ul class="ticks">{T.see.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div data-reveal>
+          <h2>{T.youH}</h2>
+          <ul class="ticks">{T.you.map((s) => <li>{s}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grana">
+    <div class="wrap split">
+      <h2 data-reveal>{T.fitH}</h2>
+      <div data-reveal>
+        <p class="lead">{T.fitP}</p>
+        <p class="quiet">{T.fitQ}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="precio">
+    <div class="wrap">
+      <h2 data-reveal>{T.priceH}</h2>
+      {showPrices ? (
+        <>
+          <div class="prices" data-reveal>
+            {T.prices.map(([l, big, unit, p], i) => (
+              <div class:list={['pc', { main: i === 0, ex: i === 2 }]}>
+                <p class="pc-l">{l}</p>
+                <p class="pc-big">{big} <small>{unit}</small></p>
+                <p class="pc-p">{p}</p>
+              </div>
+            ))}
+          </div>
+          <ul class="terms" data-reveal>{T.terms.map((t) => <li>{t}</li>)}</ul>
+          <p class="small quiet">{T.priceNote}</p>
+        </>
+      ) : (
+        <p class="lead" data-reveal>{T.noPrice}</p>
+      )}
+    </div>
+  </section>
+
+  <section class="band perla">
+    <div class="wrap split">
+      <h2 data-reveal>{T.dppH}</h2>
+      <div data-reveal>
+        <p class="lead">{T.dppP}</p>
+        <p><a class="textlink" href={path(lang, '/blog/pasaporte-digital-que-sabemos-2026/')}>{T.dppL}</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap split">
+      <h2 data-reveal>{T.faqH}</h2>
+      <div class="faq" data-reveal>
+        {T.faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark tight">
+    <div class="wrap split">
+      <h2 data-reveal>{T.endH}</h2>
+      <div data-reveal>
+        <p class="lead">{T.end}</p>
+        <div class="actions"><a class="btn" href={contact}>{T.endCta}</a></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head-kick { margin: 0 0 1rem; }
+  /* Capçal amb foto real: la mà toca la peça amb el mòbil */
+  .hero-photo { position: relative; overflow: hidden; isolation: isolate; min-height: min(92svh, 860px); display: flex; align-items: flex-end; }
+  .hero-photo .wrap { position: relative; z-index: 1; }
+  .hp-bg { position: absolute; z-index: -2; top: 0; right: 0; height: 100%; width: 100%; object-fit: cover; object-position: 60% 40%; }
+  .hero-photo::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--ink) 8%, color-mix(in srgb, var(--ink) 70%, transparent) 55%, color-mix(in srgb, var(--ink) 35%, transparent)); }
+  @media (min-width: 900px) {
+    .hp-bg { width: 62%; -webkit-mask-image: linear-gradient(to right, transparent, #000 45%); mask-image: linear-gradient(to right, transparent, #000 45%); }
+    .hero-photo::before { background: linear-gradient(to right, var(--ink) 38%, color-mix(in srgb, var(--ink) 45%, transparent) 60%, transparent 80%), linear-gradient(to top, var(--ink), transparent 30%); }
+  }
+  .page-head .btn.ghost { background: transparent; color: var(--on-dark); border-color: var(--rule-dark); }
+
+  .mst-grid { display: grid; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  @media (min-width: 900px) { .mst-grid { grid-template-columns: minmax(260px, 340px) 1fr; } }
+  .lists { display: grid; gap: 3rem; }
+  @media (min-width: 1100px) { .lists { grid-template-columns: 1fr 1fr; } }
+  .ticks { list-style: none; margin: 1.5rem 0 0; padding: 0; border-top: 1px solid var(--rule-light); }
+  .ticks li { padding: .9rem 0 .9rem 1.6rem; border-bottom: 1px solid var(--rule-light); position: relative; color: var(--on-light-2); }
+  .ticks li::before { content: ''; position: absolute; left: .1rem; top: 1.35rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--deep); }
+
+  .mini { margin: 0; position: sticky; top: 6rem; }
+  .mini figcaption { margin-top: .9rem; text-align: center; }
+  .mini-phone { aspect-ratio: 9 / 18.5; border-radius: 42px; padding: 9px; background: linear-gradient(145deg, #2a3442, #0f1722); box-shadow: 0 0 0 1.5px #3b4656 inset, 0 40px 70px -30px rgba(0,0,0,.5); }
+  .mini-screen { height: 100%; border-radius: 34px; overflow: hidden; background: #fff; color: #14212f; padding: 1.4rem 1rem 1rem; display: flex; flex-direction: column; gap: .55rem; font-size: .78rem; }
+  .mini-brand { margin: 0; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .62rem; color: #14457D; }
+  .mini-photo { display: block; width: 100%; height: auto; border-radius: 14px; aspect-ratio: 4 / 3; object-fit: cover; }
+  .mini-name { margin: .2rem 0 0; font-weight: 700; font-size: .95rem; }
+  .mini-ref { margin: 0; color: #6f6a69; font-size: .7rem; }
+  .mini-card { display: grid; gap: .25rem; padding: .6rem .7rem; border-radius: 12px; background: #F1F2F4; }
+  .mini-card b { font-size: .74rem; }
+  .mini-card span { color: #5b5756; font-size: .68rem; line-height: 1.35; }
+  .mini-fit { display: flex; gap: .3rem; }
+  .mini-fit i { font-style: normal; flex: 1; text-align: center; padding: .3rem 0; border-radius: 999px; border: 1px solid #cfd3d9; font-size: .64rem; }
+  .mini-fit i.on { background: #8C304B; border-color: #8C304B; color: #fff; }
+  .mini-btn { margin: auto 0 0; text-align: center; padding: .6rem; border-radius: 999px; background: #14457D; color: #fff; font-weight: 600; font-size: .72rem; }
+  @media (max-width: 899px) { .mini { position: static; max-width: 300px; margin: 0 auto; } }
+
+  .prices { margin-top: 2.5rem; display: grid; gap: 1px; background: var(--rule-light); border: 1px solid var(--rule-light); border-radius: 18px; overflow: hidden; }
+  @media (min-width: 800px) { .prices { grid-template-columns: repeat(3, 1fr); } }
+  .pc { padding: 1.8rem 1.6rem; background: var(--paper); }
+  .pc.main { background: var(--deep); color: #fff; }
+  .pc.ex { background: var(--paper-2); }
+  .pc-l { margin: 0 0 .8rem; font-size: var(--step--1); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .pc-big { margin: 0; font-size: clamp(2.2rem, 5vw, 3.2rem); font-weight: 650; letter-spacing: -0.04em; line-height: 1; }
+  .pc-big small { font-size: var(--step--1); font-weight: 500; letter-spacing: 0; }
+  .pc-p { margin: .9rem 0 0; color: var(--on-light-2); }
+  .pc.main .pc-p { color: rgba(255,255,255,.82); }
+  .terms { list-style: none; padding: 0; margin: 1.4rem 0 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+  .terms li { padding: .45rem .95rem; border-radius: 999px; border: 1px solid var(--rule-light); font-size: var(--step--1); }
+
+  .faq details { border-top: 1px solid var(--linea); padding: 1.1rem 0; }
+  .faq details:last-child { border-bottom: 1px solid var(--linea); }
+  .faq summary { cursor: pointer; font: 450 var(--step-1)/1.3 var(--serif); color: var(--on-light); list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+  .faq summary::after { content: '+'; font-family: var(--sans); color: var(--deep); transition: transform .25s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: .8rem 0 0; color: var(--tinta-2); }
+</style>

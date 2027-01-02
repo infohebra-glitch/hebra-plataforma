@@ -3,6 +3,8 @@ import '../styles/global.css';
 import { ui, path, langs, langShort, langName, contacts, mainEmail, social, analytics, type Lang } from '../i18n';
 import { seo } from '../seo';
 import Newsletter from '../components/Newsletter.astro';
+// La tipografía principal se precarga: así el titular no salta cuando llega la fuente (CLS).
+import fontUrl from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -13,13 +15,17 @@ interface Props {
   bare?: boolean; // ficha NFC: sin cabecera ni pie de la web
   dark?: boolean; // la página empieza sobre fondo azul
   noindex?: boolean; // 404 y páginas sin valor de búsqueda
+  faq?: [string, string][]; // preguntas frecuentes visibles en la página → FAQPage en los datos estructurados
   article?: { published: Date; modified?: Date; section?: string; image?: string }; // artículos del blog
 }
-const { title, description: descProp, lang = 'es', route = '/', current = route, bare = false, dark = false, article } = Astro.props;
+const { title, description: descProp, lang = 'es', route = '/', current = route, bare = false, dark = false, article, faq } = Astro.props;
 const t = ui[lang];
 const nlStrip = route !== '/' && !route.startsWith('/blog') && !route.startsWith('/p/') && route !== '/gracias/';
 const hasNl = nlStrip || route === '/' || route.startsWith('/blog');
 const nav = t.nav.map(([href, label]) => ({ route: href, href: path(lang, href), label }));
+// Desplegable «Marcas»: con tienda física (el probador) y sin tienda. En el menú móvil salen como enlaces normales.
+const sub = t.brandsSub.map(([href, label]) => ({ route: href, href: path(lang, href), label }));
+const isCur = (r: string) => current === r || (r !== '/' && current.startsWith(r));
 const entry = article ? undefined : seo[lang][route];
 const fullTitle = entry?.title ?? (title === 'Hebra' ? t.titleHome : `${title} · Hebra`.length > 60 ? title : `${title} · Hebra`);
 const description = entry?.desc ?? descProp;
@@ -64,6 +70,10 @@ if (article) graph.push({
   articleSection: article.section, image: ogImage, url: canonical.href, mainEntityOfPage: { '@id': `${canonical.href}#webpage` },
   author: { '@id': `${site}/#organization` }, publisher: { '@id': `${site}/#organization` },
 });
+if (faq?.length) graph.push({
+  '@type': 'FAQPage', '@id': `${canonical.href}#faq`, inLanguage: lang,
+  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
 const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
@@ -71,6 +81,7 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
@@ -108,8 +119,14 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       <nav class="dock" aria-label={t.navMain} data-dock>
         <a class="dock-word" href={path(lang, '/')}>Hebra<sup>®</sup></a>
         <ul class="dock-links">
+          <li class="has-sub" data-sub>
+            <button type="button" class="sub-btn" aria-expanded="false" aria-controls="sub-marcas" aria-current={sub.some((n) => isCur(n.route)) ? 'true' : undefined}>{t.brands}<span aria-hidden="true">▾</span></button>
+            <ul class="sub" id="sub-marcas">
+              {sub.map((n) => <li><a href={n.href} aria-current={isCur(n.route) ? 'page' : undefined}>{n.label}</a></li>)}
+            </ul>
+          </li>
           {nav.map((n) => (
-            <li><a href={n.href} aria-current={current === n.route || (n.route !== '/' && current.startsWith(n.route)) ? 'page' : undefined}>{n.label}</a></li>
+            <li><a href={n.href} aria-current={isCur(n.route) ? 'page' : undefined}>{n.label}</a></li>
           ))}
         </ul>
         <button class="dock-menu" type="button" aria-expanded="false" aria-controls="overlay" data-menu data-close={t.close}>{t.menu}</button>
@@ -125,7 +142,7 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       </header>
       <!-- El menú móvil se monta con JS a partir de estos datos (no son enlaces en el HTML: así no repiten los de la barra) -->
       <div class="overlay" id="overlay" data-overlay hidden data-items={JSON.stringify({
-        links: [...nav.map((n) => [n.href, n.label]), [path(lang, '/contacto/'), t.contact]],
+        links: [...sub.map((n) => [n.href, n.label]), ...nav.map((n) => [n.href, n.label]), [path(lang, '/contacto/'), t.contact]],
         langs: langs.map((l) => [path(l, route), langName[l], l, l === lang]),
         demo: [path(lang, '/contacto/#demo'), t.demo],
       })}></div>
@@ -139,6 +156,7 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
           <nav aria-label={t.navFoot}>
             <ul>
               <li><a href={path(lang, '/piloto/')}>{t.pilot}</a></li>
+              <li><a href={path(lang, '/marcas-sin-tienda/')}>{t.online}</a></li>
               <li><a href={path(lang, '/contacto/')}>{t.contact}</a></li>
               <li><a href={path(lang, '/blog/')}>Blog</a></li>
               <li><a href={'#newsletter'}>{t.newsletter}</a></li>
@@ -157,6 +175,14 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   )}
   <script>
     import '../scripts/motion.js';
+    // Desplegable «Marcas»: obrir i tancar amb clic o teclat (el ratolí ja l'obre amb :hover)
+    document.querySelectorAll('[data-sub]').forEach((li) => {
+      const b = li.querySelector('button')!;
+      const set = (o: boolean) => { li.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o)); };
+      b.addEventListener('click', () => set(!li.classList.contains('open')));
+      li.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') { set(false); b.focus(); } });
+      document.addEventListener('click', (e) => { if (!li.contains(e.target as Node)) set(false); });
+    });
   </script>
 </body>
 </html>
@@ -201,6 +227,17 @@ const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
   .dock-links a:hover, .dock-links a[aria-current] { opacity: 1; }
   .dock-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
   .dock-links a:hover::after, .dock-links a[aria-current]::after { transform: scaleX(1); transform-origin: left; }
+  .has-sub { position: relative; }
+  .sub-btn { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; opacity: .82; display: inline-flex; align-items: center; gap: .3em; transition: opacity .3s; }
+  .sub-btn span { font-size: .7em; transition: transform .3s; }
+  .sub-btn:hover, .sub-btn[aria-current], .has-sub.open .sub-btn { opacity: 1; }
+  .has-sub.open .sub-btn span { transform: rotate(180deg); }
+  .sub { position: absolute; top: calc(100% + .9rem); left: -1rem; min-width: 13rem; list-style: none; margin: 0; padding: .5rem; display: grid; gap: .1rem; background: var(--ink); border: 1px solid var(--rule-dark); border-radius: 14px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.6); opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity .2s, translate .2s, visibility .2s; }
+  .sub::before { content: ''; position: absolute; inset: -1rem 0 100%; }
+  .has-sub:hover .sub, .has-sub:focus-within .sub, .has-sub.open .sub { opacity: 1; visibility: visible; translate: 0 0; }
+  .sub a { display: block; padding: .6rem .8rem; border-radius: 9px; opacity: 1 !important; color: var(--on-dark-2); }
+  .sub a:hover, .sub a[aria-current] { color: var(--on-dark); background: color-mix(in srgb, var(--on-dark) 8%, transparent); }
+  .sub a::after { display: none; }
   .dock-langs { display: flex; gap: .7rem; font-size: .78rem; }
   .dock > .dock-langs { display: none; }
   .dock-langs a { opacity: .55; }

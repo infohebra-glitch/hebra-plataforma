@@ -208,6 +208,8 @@ form.f { display: grid; gap: 1.2rem; max-width: 44rem; }
 .page-head .btn { background: var(--on-dark); color: var(--ink); border-color: var(--on-dark); }
 .page-head .btn::before { background: var(--tint); }
 .page-head .btn:hover { color: var(--ink); border-color: var(--tint); }
+.page-head .kick { color: var(--on-dark-2); }
+.page-head .kick::before { background: var(--tint); }
 .crumb { font-size: var(--step--1); color: var(--on-dark-2); margin-bottom: 2.2rem; }
 .crumb a { text-decoration: none; }
 .crumb a:hover { color: var(--on-dark); }
