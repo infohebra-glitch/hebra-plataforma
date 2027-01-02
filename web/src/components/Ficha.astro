@@ -2,8 +2,9 @@
 // La ficha que se abre al tocar la prenda con el móvil. Ejemplo ilustrativo con la foto de la prenda
 // (en la plataforma, la foto de cada prenda de la marca sale sola del catálogo o de Shopify).
 import { ui, path, type Lang } from '../i18n';
-interface Props { compact?: boolean; interactive?: boolean; lang?: Lang }
-const { compact = false, interactive = true, lang = 'es' } = Astro.props;
+interface Props { compact?: boolean; interactive?: boolean; lang?: Lang; online?: boolean }
+// online: versión para marcas que venden sin tienda (la fitxa se abre en casa: talla, combinaciones de la web)
+const { compact = false, interactive = true, lang = 'es', online = false } = Astro.props;
 const sizes = [
   { s: 'S', ok: true }, { s: 'M', ok: true, cur: true }, { s: 'L', ok: false }, { s: 'XL', ok: true },
 ];
@@ -23,6 +24,8 @@ const T = {
       { k: 'Confección', v: 'Cosida y rematada', where: 'Barcelos, Portugal' },
     ],
     by: 'con Hebra',
+    fitH: '¿Qué tal te queda?', fitLabel: 'Cómo te queda', fit: ['Pequeña', 'Perfecta', 'Grande'], fitMsg: 'Gracias. Es anónimo: la marca solo ve cuántas personas dicen lo mismo de este modelo.',
+    pairQOnline: 'Lo que más se compra junto a esta prenda', pairAddOnline: 'Ver en la web', pairDoneOnline: 'Abierta',
     pairH: 'Combina con', pairQ: 'Lo que más se prueba junto a esta prenda', pairAdd: 'A la cabina', pairDone: 'En camino',
     pairs: [['texans', 'Vaquero recto', '59 €'], ['pantalo', 'Pantalón de lino', '65 €'], ['jersei', 'Jersey de merino', '89 €']],
   },
@@ -41,6 +44,8 @@ const T = {
       { k: 'Confecció', v: 'Cosida i rematada', where: 'Barcelos, Portugal' },
     ],
     by: 'amb Hebra',
+    fitH: 'Com et queda?', fitLabel: 'Com et queda', fit: ['Petita', 'Perfecta', 'Gran'], fitMsg: 'Gràcies. És anònim: la marca només veu quantes persones diuen el mateix d’aquest model.',
+    pairQOnline: 'El que més es compra juntament amb aquesta peça', pairAddOnline: 'Veure a la web', pairDoneOnline: 'Oberta',
     pairH: 'Combina amb', pairQ: 'El que més s’emprova juntament amb aquesta peça', pairAdd: 'A la cabina', pairDone: 'De camí',
     pairs: [['texans', 'Texans rectes', '59 €'], ['pantalo', 'Pantaló de lli', '65 €'], ['jersei', 'Jersei de merino', '89 €']],
   },
@@ -59,6 +64,8 @@ const T = {
       { k: 'Making', v: 'Sewn and finished', where: 'Barcelos, Portugal' },
     ],
     by: 'with Hebra',
+    fitH: 'How does it fit?', fitLabel: 'How it fits', fit: ['Small', 'Just right', 'Large'], fitMsg: 'Thank you. It’s anonymous: the brand only sees how many people say the same about this style.',
+    pairQOnline: 'What’s bought most with this garment', pairAddOnline: 'See online', pairDoneOnline: 'Opened',
     pairH: 'Goes with', pairQ: 'What’s tried on most with this garment', pairAdd: 'To my room', pairDone: 'On its way',
     pairs: [['texans', 'Straight jeans', '€59'], ['pantalo', 'Linen trousers', '€65'], ['jersei', 'Merino jumper', '€89']],
   },
@@ -80,7 +87,17 @@ const langs = { es: 'CA · <b>ES</b> · FR · EN', ca: '<b>CA</b> · ES · FR ·
     </ul>
   </header>
 
-  {!compact && (
+  {!compact && online && (
+    <section class="fi-block">
+      <h3>{T.fitH}</h3>
+      <div class="fi-chips" role="group" aria-label={T.fitLabel}>
+        {T.fit.map((w) => <button type="button" data-why={w} aria-pressed="false">{w}</button>)}
+      </div>
+      <p class="fi-msg" data-why-msg data-msg={T.fitMsg} aria-live="polite"></p>
+    </section>
+  )}
+
+  {!compact && !online && (
     <section class="fi-block fi-cabina">
       <div class="fi-cab-head"><h3>{T.other}</h3><span class="fi-badge">{T.cab}</span></div>
       <div class="fi-sizes" role="group" aria-label={T.sizesLabel}>
@@ -104,13 +121,13 @@ const langs = { es: 'CA · <b>ES</b> · FR · EN', ca: '<b>CA</b> · ES · FR ·
   </section>
 
   <section class="fi-block">
-    <div class="fi-pair-head"><h3>{T.pairH}</h3><span>{T.pairQ}</span></div>
+    <div class="fi-pair-head"><h3>{T.pairH}</h3><span>{online ? T.pairQOnline : T.pairQ}</span></div>
     <ul class="fi-pairs">
       {T.pairs.map(([k, n, pr]) => (
         <li>
           <span class="fi-pimg"><img src={`/img/peces/${k}.jpg`} alt={n} width="478" height="640" loading="lazy" /></span>
           <b>{n}</b><span class="fi-pp">{pr}</span>
-          {!compact && <button type="button" data-pair data-done={T.pairDone}>+ {T.pairAdd}</button>}
+          {!compact && <button type="button" data-pair data-done={online ? T.pairDoneOnline : T.pairDone}>{online ? T.pairAddOnline : `+ ${T.pairAdd}`}</button>}
         </li>
       ))}
     </ul>
@@ -126,7 +143,7 @@ const langs = { es: 'CA · <b>ES</b> · FR · EN', ca: '<b>CA</b> · ES · FR ·
     </ul>
   </section>
 
-  {!compact && (
+  {!compact && !online && (
     <section class="fi-block fi-cabina">
       <h3>{T.whyH}</h3>
       <div class="fi-chips" role="group" aria-label={T.whyLabel}>

@@ -1,0 +1,56 @@
+---
+// Portada: dos caminos claros justo después del vídeo. Marca con tienda física o marca que vende solo online.
+import { path, type Lang } from '../i18n';
+interface Props { lang?: Lang }
+const { lang = 'es' } = Astro.props;
+const T = {
+  es: { alts: ['Tienda de moda con probadores de cortina', 'Mano acercando el móvil a una prenda'], k: '¿Cuál es tu caso?', cards: [
+    ['/probador/', '/img/foto/tienda.webp', 'Tengo tienda física', 'Sabrás qué ropa se prueba y no se vende, en qué talla y por qué. Con una acción concreta cada lunes.', 'Ver la solución para tiendas'],
+    ['/marcas-sin-tienda/', '/img/sense-botiga/toc-mobil.webp', 'Vendo solo online', 'Tu cliente toca la prenda con el móvil y abre su historia. Tú sabes qué pasa con ella después de la compra.', 'Ver la solución sin tienda'],
+  ] },
+  ca: { alts: ['Botiga de moda amb emprovadors de cortina', 'Mà acostant el mòbil a una peça'], k: 'Quin és el teu cas?', cards: [
+    ['/probador/', '/img/foto/tienda.webp', 'Tinc botiga física', 'Sabràs quina roba s’emprova i no es ven, en quina talla i per què. Amb una acció concreta cada dilluns.', 'Veure la solució per a botigues'],
+    ['/marcas-sin-tienda/', '/img/sense-botiga/toc-mobil.webp', 'Només venc en línia', 'El teu client toca la peça amb el mòbil i n’obre la història. Tu saps què passa amb ella després de la compra.', 'Veure la solució sense botiga'],
+  ] },
+  en: { alts: ['Fashion store with curtained fitting rooms', 'Hand holding a phone to a garment'], k: 'Which one are you?', cards: [
+    ['/probador/', '/img/foto/tienda.webp', 'I have physical stores', 'Find out which clothes get tried on and not sold, in which size and why. With one clear action every Monday.', 'See the solution for stores'],
+    ['/marcas-sin-tienda/', '/img/sense-botiga/toc-mobil.webp', 'I sell online only', 'Your customer taps the garment with a phone and opens its story. You learn what happens to it after the sale.', 'See the solution without a store'],
+  ] },
+}[lang];
+---
+<section class="band tight paths" id="tu-caso" aria-labelledby="paths-h">
+  <div class="wrap">
+    <h2 class="kick" id="paths-h">{T.k}</h2>
+    <ul class="paths-grid">
+      {T.cards.map(([route, img, h, p, a], i) => (
+        <li>
+          <a class="path-card" href={path(lang, route)}>
+            <img src={img} alt={T.alts[i]} loading="lazy" decoding="async" width="800" height="600" />
+            <span class="path-body">
+              <span class="path-h">{h}</span>
+              <span class="path-p">{p}</span>
+              <span class="path-a">{a} <span aria-hidden="true">→</span></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .paths { padding-bottom: 0; }
+  .paths .kick { font-size: var(--step--1); margin: 0 0 1.2rem; }
+  .paths-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .path-card { position: relative; display: grid; min-height: clamp(300px, 34vw, 440px); border-radius: var(--radius); overflow: hidden; color: #fff; text-decoration: none; isolation: isolate; background: var(--ink); }
+  .path-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s var(--ease); }
+  .path-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(7,18,31,.1) 0%, rgba(7,18,31,.35) 40%, rgba(7,18,31,.9) 100%); }
+  .path-body { align-self: end; display: grid; gap: .6rem; padding: clamp(1.4rem, 3vw, 2.2rem); max-width: 34rem; }
+  .path-h { font-size: var(--step-2); line-height: 1.05; letter-spacing: -0.03em; font-weight: 500; }
+  .path-p { font-size: var(--step-0); opacity: .88; line-height: 1.45; }
+  .path-a { margin-top: .4rem; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: rgba(255,255,255,.45); }
+  .path-card:hover img, .path-card:focus-visible img { transform: scale(1.04); }
+  .path-card:hover .path-a { text-decoration-color: #fff; }
+  .path-card:focus-visible { outline: 3px solid var(--tint); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .path-card img { transition: none; } }
+</style>

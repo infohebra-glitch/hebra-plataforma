@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
+import PathChooser from '../components/PathChooser.astro';
 import Calculator from '../components/Calculator.astro';
 import Process from '../components/Process.astro';
 import Report from '../components/Report.astro';
@@ -144,6 +145,7 @@ const man = N.man.split(/(\[[^\]]+\])/).filter(Boolean).flatMap((part) =>
 ---
 <Base title="Hebra" lang={lang} route="/" description={T.desc}>
   <Hero lang={lang} />
+  <PathChooser lang={lang} />
 
   <section class="band" id="problema">
     <div class="wrap">
