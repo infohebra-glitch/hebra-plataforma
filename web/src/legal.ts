@@ -9,7 +9,7 @@ export const LEGAL = {
   nif: '',                        // NIF del titular (obligatori per l'LSSI)
   address: '',                    // adreça completa amb codi postal
   registry: '',                   // dades del Registre Mercantil, quan n'hi hagi
-  updated: { es: '1 de diciembre de 2026', ca: '1 de desembre de 2026', en: '1 December 2026' },
+  updated: { es: '11 de diciembre de 2026', ca: '11 de desembre de 2026', en: '11 December 2026' },
 };
 
 const W = {
