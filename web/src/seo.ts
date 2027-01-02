@@ -23,6 +23,7 @@ export const seo: Record<Lang, Record<string, Entry>> = {
     '/privacidad-ficha/': { title: 'Privacidad de la ficha de la prenda · Hebra' },
     '/gracias/': { title: 'Mensaje enviado · Hebra', noindex: true },
     '/p/demo/': { title: 'Ficha de ejemplo · Hebra', noindex: true },
+    '/p/demo-online/': { title: 'Ficha de ejemplo para marcas online · Hebra', noindex: true },
   },
   ca: {
     '/': { title: 'Hebra · El que passa dins l’emprovador', desc: 'Hebra mesura el que passa a l’emprovador de la teva botiga de moda: quina roba s’emprova i no es ven, i per què. Una etiqueta intel·ligent a cada peça.' },
@@ -41,6 +42,7 @@ export const seo: Record<Lang, Record<string, Entry>> = {
     '/privacidad-ficha/': { title: 'Privacitat de la fitxa de la peça · Hebra' },
     '/gracias/': { title: 'Missatge enviat · Hebra', noindex: true },
     '/p/demo/': { title: 'Fitxa d’exemple · Hebra', noindex: true },
+    '/p/demo-online/': { title: 'Fitxa d’exemple per a marques en línia · Hebra', noindex: true },
   },
   en: {
     '/': { title: 'Hebra · What happens inside the fitting room', desc: 'Hebra measures what happens in your fashion store’s fitting room: which clothes are tried on and not sold, and why. A smart tag in every garment.' },
@@ -59,6 +61,7 @@ export const seo: Record<Lang, Record<string, Entry>> = {
     '/privacidad-ficha/': { title: 'Garment page privacy · Hebra' },
     '/gracias/': { title: 'Message sent · Hebra', noindex: true },
     '/p/demo/': { title: 'Example garment page · Hebra', noindex: true },
+    '/p/demo-online/': { title: 'Example garment page for online brands · Hebra', noindex: true },
   },
 };
 

@@ -54,6 +54,6 @@ The good news is that a garment page doesn’t have to wait for 2029. If it alre
 
 ## What we do at Hebra
 
-At Hebra we sew a tag into every garment that customers tap with their phone to open its page: composition, care and stage-by-stage origin, showing where each data point comes from. It works today, in store and at home, and is designed to serve tomorrow as the passport with the same tag. If you sell online and have no store, see [our offer for brands without a store](/en/marcas-sin-tienda/).
+At Hebra we sew a tag into every garment that customers tap with their phone to open its page: composition, care and stage-by-stage origin, showing where each data point comes from. It works today, in store and at home, and is designed to serve tomorrow as the passport with the same tag. If you sell online and have no store, see [our offer for brands without a store](/en/online-brands/).
 
 *This article is for general information and is not legal advice. Dates marked as forecasts may change. Sources: European Commission (15-12-2026 consultation on apparel ecodesign), draft JRC preparatory studies (December 2026) and Regulation (EU) 2024/1781. Updated 31 December 2026.*

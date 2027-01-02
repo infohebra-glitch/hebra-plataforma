@@ -4,10 +4,32 @@ export type Lang = (typeof langs)[number];
 export const langName: Record<Lang, string> = { es: 'Español', ca: 'Català', en: 'English' };
 export const langShort: Record<Lang, string> = { es: 'ES', ca: 'CA', en: 'EN' };
 
-/** Ruta de una página en un idioma: path('ca', '/probador/') → '/ca/probador/' */
+// Slugs traducidos: la clave es la ruta en castellano (la que usa todo el código); el valor, la del idioma.
+// Las rutas antiguas (/ca/probador/…) redirigen con 301 desde vercel.json (tools/slugs-redirects.mjs lo comprueba).
+export const slugs: Record<Exclude<Lang, 'es'>, Record<string, string>> = {
+  ca: {
+    '/probador/': '/emprovador/', '/ficha/': '/fitxa/', '/como-funciona/': '/com-funciona/', '/piloto/': '/pilot/',
+    '/nosotros/': '/nosaltres/', '/contacto/': '/contacte/', '/marcas-sin-tienda/': '/marques-sense-botiga/',
+    '/privacidad/': '/privacitat/', '/aviso-legal/': '/avis-legal/', '/cookies/': '/galetes/',
+    '/privacidad-ficha/': '/privacitat-fitxa/', '/gracias/': '/gracies/',
+  },
+  en: {
+    '/probador/': '/fitting-room/', '/origen/': '/origin/', '/ficha/': '/garment-page/', '/como-funciona/': '/how-it-works/',
+    '/piloto/': '/pilot/', '/nosotros/': '/about/', '/contacto/': '/contact/', '/marcas-sin-tienda/': '/online-brands/',
+    '/privacidad/': '/privacy/', '/aviso-legal/': '/legal-notice/', '/privacidad-ficha/': '/garment-page-privacy/',
+    '/gracias/': '/thank-you/',
+  },
+};
+
+/** Ruta de una página en un idioma: path('ca', '/probador/#x') → '/ca/emprovador/#x' */
 export function path(lang: Lang, route = '/') {
-  const r = route.startsWith('/') ? route : `/${route}`;
-  return lang === 'es' ? r : `/${lang}${r}`;
+  let r = route.startsWith('/') ? route : `/${route}`;
+  if (lang === 'es') return r;
+  const i = r.search(/[#?]/);
+  const base = i < 0 ? r : r.slice(0, i);
+  const rest = i < 0 ? '' : r.slice(i);
+  r = (slugs[lang][base] ?? base) + rest;
+  return `/${lang}${r}`;
 }
 
 /** Elige el texto del idioma: pick(lang, { es, ca, en }) */

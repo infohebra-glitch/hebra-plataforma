@@ -3,22 +3,22 @@
 import Base from '../layouts/Base.astro';
 import Ficha from '../components/Ficha.astro';
 import { path, type Lang } from '../i18n';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; online?: boolean }
+const { lang, online = false } = Astro.props;
 const T = {
-  es: { title: 'Ficha de ejemplo', desc: 'Así es la ficha que se abre al tocar una prenda con Hebra.', bar: 'Ficha de ejemplo', what: 'Qué es esto', back: 'Volver a la web' },
-  ca: { title: 'Fitxa d’exemple', desc: 'Així és la fitxa que s’obre en tocar una peça amb Hebra.', bar: 'Fitxa d’exemple', what: 'Què és això', back: 'Tornar a la web' },
-  en: { title: 'Example garment page', desc: 'This is the page that opens when a garment is tapped with Hebra.', bar: 'Example garment page', what: 'What is this', back: 'Back to the website' },
+  es: { title: 'Ficha de ejemplo', desc: 'Así es la ficha que se abre al tocar una prenda con Hebra.', bar: online ? 'Ejemplo · marca online' : 'Ficha de ejemplo', what: 'Qué es esto', back: 'Volver a la web' },
+  ca: { title: 'Fitxa d’exemple', desc: 'Així és la fitxa que s’obre en tocar una peça amb Hebra.', bar: online ? 'Exemple · marca en línia' : 'Fitxa d’exemple', what: 'Què és això', back: 'Tornar a la web' },
+  en: { title: 'Example garment page', desc: 'This is the page that opens when a garment is tapped with Hebra.', bar: online ? 'Example · online brand' : 'Example garment page', what: 'What is this', back: 'Back to the website' },
 }[lang];
 ---
-<Base title={T.title} lang={lang} route="/p/demo/" description={T.desc} bare>
+<Base title={T.title} lang={lang} route={online ? '/p/demo-online/' : '/p/demo/'} description={T.desc} bare>
   <div class="demo">
     <nav class="demo-bar" aria-label={T.bar}>
       <a class="demo-back" href={path(lang, '/')}><span aria-hidden="true">←</span> {T.back}</a>
       <span class="demo-label">{T.bar}</span>
-      <a href={path(lang, '/ficha/')}>{T.what}</a>
+      <a href={path(lang, online ? '/marcas-sin-tienda/' : '/ficha/')}>{T.what}</a>
     </nav>
-    <Ficha lang={lang} />
+    <Ficha lang={lang} online={online} />
   </div>
 </Base>
 <style>

@@ -80,5 +80,127 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/ca/probador/",
+      "destination": "/ca/emprovador/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/ficha/",
+      "destination": "/ca/fitxa/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/como-funciona/",
+      "destination": "/ca/com-funciona/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/piloto/",
+      "destination": "/ca/pilot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/nosotros/",
+      "destination": "/ca/nosaltres/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/contacto/",
+      "destination": "/ca/contacte/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/marcas-sin-tienda/",
+      "destination": "/ca/marques-sense-botiga/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/privacidad/",
+      "destination": "/ca/privacitat/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/aviso-legal/",
+      "destination": "/ca/avis-legal/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/cookies/",
+      "destination": "/ca/galetes/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/privacidad-ficha/",
+      "destination": "/ca/privacitat-fitxa/",
+      "statusCode": 301
+    },
+    {
+      "source": "/ca/gracias/",
+      "destination": "/ca/gracies/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/probador/",
+      "destination": "/en/fitting-room/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/origen/",
+      "destination": "/en/origin/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/ficha/",
+      "destination": "/en/garment-page/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/como-funciona/",
+      "destination": "/en/how-it-works/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/piloto/",
+      "destination": "/en/pilot/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/nosotros/",
+      "destination": "/en/about/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/contacto/",
+      "destination": "/en/contact/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/marcas-sin-tienda/",
+      "destination": "/en/online-brands/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/privacidad/",
+      "destination": "/en/privacy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/aviso-legal/",
+      "destination": "/en/legal-notice/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/privacidad-ficha/",
+      "destination": "/en/garment-page-privacy/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/gracias/",
+      "destination": "/en/thank-you/",
+      "statusCode": 301
+    }
   ]
 }
