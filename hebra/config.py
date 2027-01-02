@@ -54,6 +54,8 @@ class Config:
     galeta_segura: bool = field(default_factory=lambda: os.environ.get("HEBRA_COOKIE_SECURE", "0") == "1")
     # Dies que es guarden les lectures crues agregades i els esdeveniments de sensors.
     retencio_dies: int = field(default_factory=lambda: _int("HEBRA_RETENCIO_DIES", 90))
+    # Dies que els registres de la fitxa NFC són individuals; després només en queden recomptes (retencio.anonimitza_nfc).
+    retencio_nfc_dies: int = field(default_factory=lambda: _int("HEBRA_RETENCIO_NFC_DIES", 90))
     # Carpeta del tauler compilat (frontend/dist). Si no existeix, no se serveix /app.
     frontend_dist: str = field(default_factory=lambda: os.environ.get(
         "HEBRA_FRONTEND_DIST", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "dist")))
@@ -92,6 +94,9 @@ def problemes_produccio(cfg: Config) -> list[str]:
     # Les pàgines antigues /botiga/* només s'activen si se'ls posa una contrasenya pròpia.
     if cfg.contrasenya_botiga not in CONTRASENYES_BOTIGA_DEV and len(cfg.contrasenya_botiga) < 12:
         p.append("HEBRA_CONTRASENYA_BOTIGA ha de tenir 12 caràcters o més (o deixa-la buida per desactivar /botiga)")
+    sal = os.environ.get("HEBRA_SAL_TIQUET", "")
+    if len(sal) < 24 or sal == "hebra-mvp" or sal.startswith("canvia"):
+        p.append("HEBRA_SAL_TIQUET ha de ser una clau aleatòria de 24 caràcters o més (pseudonimitza els tiquets)")
     if not cfg.galeta_segura:
         p.append("HEBRA_COOKIE_SECURE ha de ser 1 (la plataforma només s'ha de servir per HTTPS)")
     return p

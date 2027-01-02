@@ -203,7 +203,7 @@
 
 <footer class="fitxa-peu">
   {% if peu %}<p>{{ peu }}</p>{% endif %}
-  <p class="muted">{{ t.privacitat }}</p>
+  <p class="muted petit">{{ priv.sense }} {{ priv.resp }}: <strong>{{ priv.marca }}</strong> · <a href="/privacitat?lang={{ lang }}{% if not previsualitza %}&amp;torna={{ ('/p/' ~ p.token ~ '?b=' ~ b ~ '&lang=' ~ lang ~ '&s=' ~ s)|urlencode }}{% endif %}">{{ priv.enllac }}</a></p>
   {% if ap.nom_marca and ap.nom_marca != 'Hebra' %}<p class="muted petit">amb <strong>Hebra</strong></p>{% endif %}
 </footer>
 </div>

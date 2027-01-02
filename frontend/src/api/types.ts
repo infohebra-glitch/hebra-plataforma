@@ -330,6 +330,15 @@ export interface EstatSistema {
   periode: { des: string; fins: string };
   /** Darrera còpia de seguretat de la base de dades (hebra/copies.py). */
   copia_seguretat?: EstatCopia;
+  prova_restauracio?: EstatProvaRestauracio;
+}
+/** Darrer simulacre de restauració (hebra-admin prova-restauracio, cada setmana). */
+export interface EstatProvaRestauracio {
+  darrera: DataHora | null;
+  ok: boolean | null;
+  dies: number | null;
+  error: string | null;
+  alerta: boolean;
 }
 export interface EstatCopia {
   darrera: DataHora | null;
@@ -576,7 +585,7 @@ export interface ConfigFitxa {
   accions: { demana_talla: boolean; demana_assistencia: boolean; per_que_no: boolean; mostra_estoc: MostraEstoc };
   idiomes: string[];
   textos: { benvinguda?: Record<string, string>; peu?: Record<string, string> };
-  'aparença': { color_principal: string; logo_data_url: string | null; nom_marca: string };
+  'aparença': { color_principal: string; logo_data_url: string | null; nom_marca: string; correu_privacitat?: string };
   motius: MotiuFitxa[];
   /** Seccions escrites a mà per la marca (només a la configuració general). */
   seccions_propies: SeccioPropia[];

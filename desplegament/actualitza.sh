@@ -19,14 +19,18 @@ sudo -u hebra "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt"
 ( cd "$APP/frontend" && sudo -u hebra HOME=/var/lib/hebra npm ci --no-audit --no-fund --loglevel=error \
     && sudo -u hebra HOME=/var/lib/hebra npm run build --silent )
 install -m 644 "$APP/desplegament/hebra-web.service" "$APP/desplegament/hebra-copia.service" \
-    "$APP/desplegament/hebra-copia.timer" /etc/systemd/system/
+    "$APP/desplegament/hebra-copia.timer" "$APP/desplegament/hebra-prova-restauracio.service" \
+    "$APP/desplegament/hebra-prova-restauracio.timer" /etc/systemd/system/
 install -m 755 "$APP/desplegament/hebra-admin" /usr/local/bin/hebra-admin
 systemctl daemon-reload
+systemctl enable -q --now hebra-prova-restauracio.timer
 systemctl restart hebra-web
 
 for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/salut >/dev/null 2>&1 && break; sleep 1; done
 if curl -fsS http://127.0.0.1:8000/salut; then
     echo; echo "Actualitzat: $ABANS -> $(sudo -u hebra git -C "$APP" rev-parse --short HEAD)"
+    echo "== Prova de restauració de la darrera còpia (no toca res; també es fa cada dilluns)"
+    hebra-admin prova-restauracio || echo "ATENCIÓ: la prova de restauració ha fallat. La plataforma funciona, però cal mirar les còpies."
 else
     echo "La web no respon després d'actualitzar. Tornar enrere:"
     echo "  sudo -u hebra git -C $APP reset --hard $ABANS && sudo systemctl restart hebra-web"

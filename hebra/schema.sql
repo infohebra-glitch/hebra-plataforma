@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS venda_linia (
     gtin        TEXT NOT NULL,
     quantitat   INTEGER NOT NULL,           -- negativa si és devolució
     import_eur  REAL,
-    tiquet_hash TEXT,                       -- id de tiquet xifrat (SHA-256), mai el tiquet en clar
+    tiquet_hash TEXT,                       -- tiquet pseudonimitzat (HMAC amb la clau de la marca), mai en clar
     devolucio   INTEGER NOT NULL DEFAULT 0
 );
 
@@ -458,7 +458,7 @@ CREATE TABLE IF NOT EXISTS condicio_dia (
 -- Una instal·lació per marca: les devolucions són de tota la marca, no d'una botiga física.
 CREATE TABLE IF NOT EXISTS devolucio_online (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    ref         TEXT UNIQUE NOT NULL,           -- empremta SHA-256 de la línia: tornar a pujar el fitxer no duplica
+    ref         TEXT UNIQUE NOT NULL,           -- empremta HMAC de la línia: tornar a pujar el fitxer no duplica
     data        TEXT NOT NULL,                  -- AAAA-MM-DD de la devolució
     gtin        TEXT NOT NULL,
     quantitat   INTEGER NOT NULL DEFAULT 1,

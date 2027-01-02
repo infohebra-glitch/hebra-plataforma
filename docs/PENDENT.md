@@ -33,6 +33,18 @@
 - **Etiquetes de recanvi i devolucions** (7.5, 7.7): es donen d'alta amb `python -m hebra.admin etiquetes`; no hi ha pantalla, i Shopify no importa els reemborsaments.
 - **Alta i baixa d'usuaris**: el manual diu que ho fa Hebra (suport), i és així (`hebra.admin usuari` o l'API `/api/v2/usuaris`); no hi ha pantalla al tauler.
 
+## Privacitat i còpies (v0.11, 02-01-2027)
+
+Fet (accions tècniques del doc 35, C.3):
+- **#13** Tiquets i comandes pseudonimitzats amb HMAC-SHA256 i la clau de la marca (`HEBRA_SAL_TIQUET`, obligatòria en producció). Les empremtes antigues es converteixen soles en arrencar (`hebra/pseudonim.py`).
+- **#14** Fitxa NFC i pàgina de la peça: passats `HEBRA_RETENCIO_NFC_DIES` (90) s'esborra el codi de visita i l'hora queda en el dia; només en queden recomptes per peça i dia (`retencio.anonimitza_nfc`).
+- **#16** Correu de benvinguda amb la informació de privacitat en crear un compte (API, Cervell i `hebra-admin usuari --url`). Cal el correu (SMTP) configurat; mai porta la contrasenya.
+- **#17** Pàgina `/privacitat` (i `/privacitat/m/<marca>`) amb el nom i el correu de privacitat de la marca, enllaçada des del peu de la fitxa i de la pàgina de la peça. El correu es posa a «Fitxa NFC › Aparença».
+- Prova de restauració automàtica cada dilluns i en cada actualització (`hebra-admin prova-restauracio`).
+- **#12** El servei web ja no desa el registre d'accessos (`--no-access-log`): ni IP ni adreces amb el codi de visita als registres del servidor.
+
+Encara pendent: el correu de privacitat propi de Briss i Nòmada (ara surt clientes@hebraia.com), la prova de consentiment de la newsletter (#15, és a la web). De Cloudflare (túnel), el que diu la política ja és correcte.
+
 ## Abans de posar-ho davant d'una botiga real
 
 - `HEBRA_ENTORN=produccio`, `HEBRA_SECRET`, `HEBRA_COOKIE_SECURE=1`, claus i contrasenyes noves, i només HTTPS.

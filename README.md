@@ -91,7 +91,8 @@ Per variables d'entorn (vegeu [`.env.example`](.env.example)). Per carregar-les:
 | `HEBRA_BD` | `hebra.db` | Fitxer de la base de dades SQLite. |
 | `HEBRA_CLAU_PASSARELLA` | `canvia-aquesta-clau` | Clau que la passarel·la envia a la capçalera `X-Hebra-Clau`. |
 | `HEBRA_USUARI_BOTIGA` / `HEBRA_CONTRASENYA_BOTIGA` | `botiga` / `hebra` | Accés a la web del dependent, vendes i informe. |
-| `HEBRA_SAL_TIQUET` | `hebra-mvp` | Sal per xifrar l'id de tiquet de les vendes. |
+| `HEBRA_SAL_TIQUET` | `hebra-mvp` | Clau secreta de la marca per pseudonimitzar tiquets i comandes (HMAC). Obligatòria en producció; no la canvieu un cop hi ha vendes. |
+| `HEBRA_RETENCIO_NFC_DIES` | `90` | Dies que es guarden els registres individuals de la fitxa NFC i de la pàgina de la peça; després només queden recomptes per peça i dia. |
 | `HEBRA_PROVA_DURADA_S`, `HEBRA_PROVA_LECTURES`, `HEBRA_MARGE_*`, `HEBRA_TANCAMENT_SESSIO_S` | 60, 5, 6/3 dB, 10 s | Regla de prova. Es calibren a la setmana 0 del pilot. |
 | `HEBRA_ENTORN` | `desenvolupament` | Amb `produccio`, `HEBRA_SECRET` és obligatori. |
 | `HEBRA_SECRET` | clau de desenvolupament | Signa la galeta de sessió del tauler. |

@@ -42,7 +42,7 @@ DEFECTE = {
                 "mostra_estoc": "disponibilitat"},
     "idiomes": list(IDIOMES),
     "textos": {"benvinguda": {}, "peu": {}},
-    "aparença": {"color_principal": "#14457D", "logo_data_url": None, "nom_marca": "Hebra"},
+    "aparença": {"color_principal": "#14457D", "logo_data_url": None, "nom_marca": "Hebra", "correu_privacitat": ""},
     "motius": ["talla", "tall", "preu", "color", "qualitat", "altre"],
     # [{"id": "p-...", "titol": {idioma: text}, "text": {idioma: text}, "plegable": bool}]
     "seccions_propies": [],
@@ -52,6 +52,7 @@ DEFECTE = {
     "textos_motius": {},
 }
 
+_CORREU = re.compile(r"^[^@\s<>\"']+@[^@\s<>\"']+\.[a-zA-Z]{2,}$")
 _COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _LOGO = re.compile(r"^data:image/(png|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$")
 _CAMPS_CONTINGUT = ("nom", "descripcio", "ajust", "cura", "guia_talles", "faq", "combina")
@@ -204,7 +205,7 @@ def valida_config(cfg, parcial: bool = False) -> dict:
             net["textos"][clau] = {i: _text(x, f"textos.{clau}.{i}") for i, x in per_idioma.items()}
     if "aparença" in cfg:
         ap = _diccionari(cfg["aparença"], "aparença")
-        _llista_coneguda(list(ap), ("color_principal", "logo_data_url", "nom_marca"), "aparença", buida=True)
+        _llista_coneguda(list(ap), ("color_principal", "logo_data_url", "nom_marca", "correu_privacitat"), "aparença", buida=True)
         net["aparença"] = {}
         if "color_principal" in ap:
             if not isinstance(ap["color_principal"], str) or not _COLOR.match(ap["color_principal"]):
@@ -214,6 +215,11 @@ def valida_config(cfg, parcial: bool = False) -> dict:
             net["aparença"]["logo_data_url"] = _logo(ap["logo_data_url"])
         if "nom_marca" in ap:
             net["aparença"]["nom_marca"] = _text(ap["nom_marca"], "aparença.nom_marca", 60).strip() or "Hebra"
+        if "correu_privacitat" in ap:
+            correu = _text(ap["correu_privacitat"] or "", "aparença.correu_privacitat", 120).strip()
+            if correu and not _CORREU.match(correu):
+                raise ErrorConfig("El correu de privacitat no sembla una adreça de correu")
+            net["aparença"]["correu_privacitat"] = correu
     if "motius" in cfg:
         net["motius"] = _ids(cfg["motius"], MOTIUS, "motius", buida=True)
     if "seccions_propies" in cfg:

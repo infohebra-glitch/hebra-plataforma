@@ -354,7 +354,7 @@ export const CONFIG_GENERAL: T.ConfigFitxa = {
     benvinguda: { ca: 'Gràcies per provar-te una peça Hebra. Aquí tens tot el que cal saber.', es: 'Gracias por probarte una prenda Hebra. Aquí tienes todo lo que necesitas saber.' },
     peu: { ca: 'Fet amb cura a la Mediterrània.', es: 'Hecho con cuidado en el Mediterráneo.' },
   },
-  'aparença': { color_principal: '#14457D', logo_data_url: null, nom_marca: 'Hebra' },
+  'aparença': { color_principal: '#14457D', logo_data_url: null, nom_marca: 'Hebra', correu_privacitat: '' },
   motius: ['talla', 'preu', 'tall', 'qualitat', 'color', 'p-massa-llarg'],
   seccions_propies: [
     { id: 'p-arranjaments', titol: { ca: 'Arranjaments gratuïts', es: 'Arreglos gratuitos' }, text: { ca: 'Fem la vora dels pantalons i les mànigues sense cost.\nEstà llest en 48 hores a la mateixa botiga.', es: 'Cogemos el bajo y las mangas sin coste.\nEstá listo en 48 horas en la misma tienda.' }, plegable: false },

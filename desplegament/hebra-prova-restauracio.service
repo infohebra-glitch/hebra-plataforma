@@ -1,0 +1,16 @@
+# Simulacre setmanal: baixa la darrera còpia de fora (Google Drive), la restaura en una carpeta a part
+# i la comprova. No toca la base de dades en marxa. L'engega hebra-prova-restauracio.timer.
+[Unit]
+Description=Hebra - prova de restauració de la darrera còpia
+After=network-online.target hebra-copia.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hebra
+WorkingDirectory=/opt/hebra-plataforma
+EnvironmentFile=/etc/hebra/plataforma.env
+Environment=RCLONE_CONFIG=/var/lib/hebra/rclone.conf
+ExecStart=/opt/hebra-plataforma/.venv/bin/python -m hebra.admin prova-restauracio
+Nice=10
+IOSchedulingClass=idle

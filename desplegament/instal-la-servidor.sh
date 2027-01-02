@@ -87,6 +87,8 @@ HEBRA_COOKIE_SECURE=1
 # Pàgines antigues /botiga/* desactivades (usuari compartit). Feu servir el tauler (/app/).
 HEBRA_CONTRASENYA_BOTIGA=
 HEBRA_RETENCIO_DIES=90
+# Registres individuals de la fitxa NFC: després només queden recomptes (el que fixi la marca al contracte)
+HEBRA_RETENCIO_NFC_DIES=90
 HEBRA_PROCESSA_CADA_MIN=5
 # Còpies de seguretat (docs/ALLOTJAMENT.md). Sense destí, només es guarden al servidor.
 HEBRA_COPIES_CARPETA=$DADES/copies
@@ -106,10 +108,11 @@ chown root:hebra "$ENVF" && chmod 640 "$ENVF"
 
 pas "Serveis"
 install -m 644 "$APP/desplegament/hebra-web.service" "$APP/desplegament/hebra-copia.service" \
-    "$APP/desplegament/hebra-copia.timer" /etc/systemd/system/
+    "$APP/desplegament/hebra-copia.timer" "$APP/desplegament/hebra-prova-restauracio.service" \
+    "$APP/desplegament/hebra-prova-restauracio.timer" /etc/systemd/system/
 install -m 755 "$APP/desplegament/hebra-admin" /usr/local/bin/hebra-admin
 systemctl daemon-reload
-systemctl enable -q --now hebra-web hebra-copia.timer
+systemctl enable -q --now hebra-web hebra-copia.timer hebra-prova-restauracio.timer
 systemctl restart hebra-web
 
 if [ "$ACCES" = tunel ]; then
