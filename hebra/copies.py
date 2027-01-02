@@ -10,6 +10,7 @@ Oracle Object Storage, Cloudflare R2, Backblaze B2, Google Drive...).
   python -m hebra.admin copia                 # fa la còpia (el temporitzador systemd ho fa cada nit)
   python -m hebra.admin copies                # llista les còpies locals
   python -m hebra.admin restaura FITXER.db.gz # restaura (amb el servei aturat)
+  python -m hebra.admin prova-restauracio     # simulacre: baixa la darrera còpia de fora i la restaura a part
 
 Variables d'entorn (vegeu .env.example):
   HEBRA_COPIES_CARPETA   carpeta local (per defecte, «copies» al costat de la BD)
@@ -250,4 +251,92 @@ def estat(con: sqlite3.Connection, ara: datetime | None = None) -> dict:
             "alerta": hores > HORES_ALERTA or bool(e.get("error_remot")), "hores_alerta": HORES_ALERTA}
 
 
-__all__ = ["ConfigCopies", "ErrorCopia", "fes_copia", "restaura", "llista", "rota", "estat"]
+CLAU_SIMULACRE = "simulacre_restauracio"
+DIES_ALERTA_SIMULACRE = 10  # el temporitzador el fa cada setmana
+
+
+def _recomptes(ruta: Path) -> dict[str, int]:
+    c = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
+    try:
+        taules = [r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
+        return {t: c.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in taules}
+    finally:
+        c.close()
+
+
+def simulacre(ruta_bd: str, cc: ConfigCopies | None = None, ara: datetime | None = None) -> dict:
+    """Prova que una còpia es pot restaurar de veritat, sense tocar la base de dades en marxa.
+
+    Agafa la còpia més nova del destí remot (Google Drive, desxifrada per rclone) o, si no n'hi ha, la
+    local més nova; la descomprimeix en una carpeta temporal, en comprova la integritat i compara el
+    nombre de files de cada taula amb la base de dades actual. Desa el resultat perquè l'estat del
+    sistema avisi si fa massa dies que no se'n fa cap o si ha fallat. Llança `ErrorCopia` si falla.
+    """
+    cc = cc or ConfigCopies()
+    ara = ara or datetime.now(timezone.utc)
+    resultat: dict = {"data": ara.isoformat(timespec="seconds"), "ok": False, "origen": None, "fitxer": None}
+    try:
+        with tempfile.TemporaryDirectory(dir=cc.carpeta_per(ruta_bd) if cc.carpeta_per(ruta_bd).is_dir() else None) as tmp:
+            tmp = Path(tmp)
+            if cc.desti:
+                if not shutil.which("rclone"):
+                    raise ErrorCopia("No trobo rclone per baixar la còpia de fora")
+                r = subprocess.run(["rclone", "lsf", "--files-only", "--include", f"{PREFIX}*{SUFIX}", cc.desti],
+                                   capture_output=True, text=True, timeout=600)
+                if r.returncode != 0:
+                    raise ErrorCopia(f"No puc llistar les còpies de fora: {r.stderr.strip()[-300:]}")
+                noms = sorted((n.strip() for n in r.stdout.splitlines() if n.strip()), reverse=True)
+                if not noms:
+                    raise ErrorCopia(f"No hi ha cap còpia a {cc.desti}")
+                src = tmp / noms[0]
+                _rclone("copyto", f"{cc.desti.rstrip('/')}/{noms[0]}", str(src))
+                resultat["origen"] = cc.desti
+            else:
+                locals_ = llista(cc.carpeta_per(ruta_bd))
+                if not locals_:
+                    raise ErrorCopia("No hi ha cap còpia per provar")
+                src = locals_[0]
+                resultat["origen"] = "local"
+            resultat["fitxer"] = src.name
+            restaurada = tmp / "restaurada.db"
+            try:
+                with gzip.open(src, "rb") as fi, restaurada.open("wb") as fo:
+                    shutil.copyfileobj(fi, fo, 1 << 20)
+            except (OSError, EOFError) as e:
+                raise ErrorCopia(f"La còpia no es pot descomprimir: {e}") from e
+            _comprova(restaurada)
+            copia, actual = _recomptes(restaurada), _recomptes(Path(ruta_bd))
+            falten = sorted(t for t in actual if t not in copia)
+            if falten:
+                raise ErrorCopia(f"A la còpia hi falten taules: {', '.join(falten[:5])}")
+            resultat.update(ok=True, taules=len(copia), files=sum(copia.values()),
+                            files_actuals=sum(actual.values()), mida_bd=restaurada.stat().st_size)
+    except (ErrorCopia, subprocess.TimeoutExpired) as e:
+        resultat["error"] = str(e)
+    con = sqlite3.connect(ruta_bd, timeout=60)
+    try:
+        con.execute("""INSERT INTO parametre (botiga_id, clau, valor) VALUES ('*', ?, ?)
+                       ON CONFLICT(botiga_id, clau) DO UPDATE SET valor = excluded.valor""",
+                    (CLAU_SIMULACRE, json.dumps(resultat, ensure_ascii=False)))
+        con.commit()
+    finally:
+        con.close()
+    if not resultat["ok"]:
+        raise ErrorCopia(resultat["error"])
+    return resultat
+
+
+def estat_simulacre(con: sqlite3.Connection, ara: datetime | None = None) -> dict:
+    """Per a l'estat del sistema (només Hebra): darrera prova de restauració i si cal avisar."""
+    fila = con.execute("SELECT valor FROM parametre WHERE botiga_id = '*' AND clau = ?", (CLAU_SIMULACRE,)).fetchone()
+    if not fila:
+        return {"darrera": None, "ok": None, "dies": None, "error": None, "alerta": True}
+    e = json.loads(fila[0])
+    ara = ara or datetime.now(timezone.utc)
+    dies = round((ara - datetime.fromisoformat(e["data"])).total_seconds() / 86400, 1)
+    return {"darrera": e["data"], "ok": e["ok"], "dies": dies, "error": e.get("error"), "fitxer": e.get("fitxer"),
+            "origen": e.get("origen"), "alerta": (not e["ok"]) or dies > DIES_ALERTA_SIMULACRE}
+
+
+__all__ = ["ConfigCopies", "ErrorCopia", "fes_copia", "restaura", "simulacre", "llista", "rota", "estat",
+           "estat_simulacre"]

@@ -547,6 +547,9 @@ function EditorAparenca({ ap, onChange }: { ap: ConfigFitxa['aparença']; onChan
   return (
     <div className="pila" style={{ gap: 12 }}>
       <label className="camp"><span>Nom de la marca</span><input value={ap.nom_marca} maxLength={40} onChange={(e) => onChange({ ...ap, nom_marca: e.target.value })} /></label>
+      <label className="camp"><span>Correu de privacitat de la marca</span>
+        <input type="email" value={ap.correu_privacitat ?? ''} maxLength={120} placeholder="privacitat@lavostramarca.com" onChange={(e) => onChange({ ...ap, correu_privacitat: e.target.value })} />
+        <small className="muted">Surt a la pàgina de privacitat de la fitxa, amb el nom de la marca. Si el deixeu buit, hi surt el contacte de Hebra.</small></label>
       <div className="camp">
         <label htmlFor="color-text">Color principal</label>
         <div className="fila">

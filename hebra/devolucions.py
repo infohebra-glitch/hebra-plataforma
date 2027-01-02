@@ -29,7 +29,6 @@ quatre que només tenen sentit online (DOMES_ONLINE). La talla, a més, pot port
 """
 
 import csv
-import hashlib
 import io
 import os
 import re
@@ -38,7 +37,7 @@ import unicodedata
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-from . import fitxa_config
+from . import fitxa_config, pseudonim
 
 SAL = os.environ.get("HEBRA_SAL_TIQUET", "hebra-mvp")
 
@@ -115,7 +114,7 @@ def neteja_codi(text: str | None) -> str:
 
 
 def _ref(*parts: str) -> str:
-    return hashlib.sha256(("devolucio:" + SAL + ":" + "|".join(parts)).encode()).hexdigest()
+    return pseudonim.pseudonim("devolucio:" + SAL + ":" + "|".join(parts))
 
 
 # ---------------------------------------------------------------- Mapa de motius

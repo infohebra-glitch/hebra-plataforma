@@ -59,6 +59,8 @@ def inicialitza(con: sqlite3.Connection) -> None:
     _afegeix_columna(con, "etiqueta", "nfc_ctr", "INTEGER NOT NULL DEFAULT -1")
     _afegeix_columna(con, "etiqueta", "nfc_ctr_simulat", "INTEGER NOT NULL DEFAULT -1")
     _afegeix_columna(con, "etiqueta", "nfc_simulat", "INTEGER NOT NULL DEFAULT 0")
+    from . import pseudonim  # v0.11: tiquets i comandes amb HMAC i clau de la marca
+    pseudonim.migra(con)
     con.commit()
 
 

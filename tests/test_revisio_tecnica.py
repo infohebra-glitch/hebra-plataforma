@@ -104,8 +104,19 @@ def test_produccio_accepta_claus_fortes(monkeypatch):
     monkeypatch.setenv("HEBRA_SECRET", "a" * 40)
     monkeypatch.setenv("HEBRA_CLAU_PASSARELLA", "b" * 30)
     monkeypatch.setenv("HEBRA_COOKIE_SECURE", "1")
+    monkeypatch.setenv("HEBRA_SAL_TIQUET", "c" * 32)
     monkeypatch.delenv("HEBRA_CONTRASENYA_BOTIGA", raising=False)
     assert config.carrega().produccio
+
+
+def test_produccio_no_arrenca_sense_clau_de_tiquets(monkeypatch):
+    monkeypatch.setenv("HEBRA_ENTORN", "produccio")
+    monkeypatch.setenv("HEBRA_SECRET", "a" * 40)
+    monkeypatch.setenv("HEBRA_CLAU_PASSARELLA", "b" * 30)
+    monkeypatch.setenv("HEBRA_COOKIE_SECURE", "1")
+    monkeypatch.delenv("HEBRA_SAL_TIQUET", raising=False)
+    with pytest.raises(RuntimeError, match="HEBRA_SAL_TIQUET"):
+        config.carrega()
 
 
 # ---------------------------------------------------------------- sessions

@@ -143,7 +143,15 @@ sudo hebra-admin restaura /var/lib/hebra/copies/hebra-2026-11-20T033012Z.db.gz
 sudo systemctl start hebra-web
 ```
 
-La restauració comprova la suma i la integritat abans de tocar res, i guarda la base de dades que hi havia com a `hebra.db.abans-de-restaurar-<hora>`. Guardeu també una còpia de `/etc/hebra/plataforma.env` i `/var/lib/hebra/rclone.conf` al gestor de contrasenyes: sense `HEBRA_SECRET` les connexions amb Shopify o Square s'han de tornar a entrar.
+La restauració comprova la suma i la integritat abans de tocar res, i guarda la base de dades que hi havia com a `hebra.db.abans-de-restaurar-<hora>`. Guardeu també una còpia de `/etc/hebra/plataforma.env` i `/var/lib/hebra/rclone.conf` al gestor de contrasenyes: sense `HEBRA_SECRET` les connexions amb Shopify o Square s'han de tornar a entrar, i sense `HEBRA_SAL_TIQUET` les vendes noves no es podran comparar amb les antigues per evitar duplicats.
+
+### Prova de restauració automàtica (v0.11)
+
+Cada dilluns a les 4:30, i cada vegada que s'executa `actualitza.sh`, el servidor fa un simulacre: baixa de Google Drive la còpia més nova, la desxifra, la descomprimeix en una carpeta temporal, en comprova la integritat i compara les taules amb la base de dades en marxa. **No toca la plataforma.** El resultat surt a l'estat del sistema del tauler (només per a l'administrador de Hebra) i avisa si ha fallat o si fa més de 10 dies que no se'n fa cap. A mà:
+
+```
+sudo hebra-admin prova-restauracio
+```
 
 ## Pas 5. Avís si la plataforma cau (5 min)
 

@@ -99,7 +99,7 @@
 
   <footer class="pc-peu">
     {% if c.instagram %}<p><a href="https://www.instagram.com/{{ c.instagram }}/" rel="noopener">@{{ c.instagram }}</a></p>{% endif %}
-    <p>{{ t.amb }} <strong>Hebra</strong> · <a href="https://hebraia.com/privacitat" rel="noopener">{{ t.privacitat }}</a></p>
+    <p>{{ t.amb }} <strong>Hebra</strong> · <a href="/privacitat/m/{{ marca.id }}?lang={{ idioma }}&amp;torna={{ ('/t/' ~ p.token)|urlencode }}">{{ t.privacitat }}</a></p>
     {% if clienta %}<form method="post" action="/t/{{ p.token }}/oblida{{ q }}"><input type="hidden" name="v" value="{{ v }}"><button type="submit" class="pc-enllac">{{ t.oblida }}</button></form>{% endif %}
   </footer>
 </main>

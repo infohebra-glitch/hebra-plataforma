@@ -126,6 +126,17 @@ function EstatDelSistema({ e }: { e: TEstatSistema }) {
           {alertes > 0 && <> · {alertes === 1 ? 'Una cabina' : `${alertes} cabines`} sense dades: mira la xarxa, el lector i la passarel·la (manual, capítol 19).</>}
         </p>
         {e.copia_seguretat && <CopiaSeguretat c={e.copia_seguretat} />}
+        {e.prova_restauracio && (
+          <p className="petit" style={{ marginTop: 4 }}>
+            <b>Prova de restauració:</b> {quan(e.prova_restauracio.darrera)}
+            {e.prova_restauracio.ok && ' (la còpia es restaura bé)'}
+            {e.prova_restauracio.alerta && (
+              <span className="insignia insignia-critic" style={{ marginLeft: 6 }}>
+                {e.prova_restauracio.ok === false ? `ha fallat: ${e.prova_restauracio.error ?? ''}` : e.prova_restauracio.darrera ? 'fa més de 10 dies' : 'encara no se n’ha fet cap'}
+              </span>
+            )}
+          </p>
+        )}
       </div>
     </Seccio>
   );

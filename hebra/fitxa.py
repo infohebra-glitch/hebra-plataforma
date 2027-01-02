@@ -403,7 +403,7 @@ def context_pagina(con: sqlite3.Connection, peca: sqlite3.Row, botiga_id: str | 
     `previsualitza` (només el tauler): {"model", "botiga"}; la pàgina no porta l'script ni
     formularis actius, i els enllaços d'idioma tornen a la previsualització.
     """
-    from . import textos
+    from . import privacitat_fitxa, textos
     t = textos.TEXTOS[idioma]
     on = on or on_es_peca(con, peca["epc"], botiga_id)
     # Fora del provador no té sentit demanar talla ni que t'atenguin a la cabina.
@@ -423,6 +423,7 @@ def context_pagina(con: sqlite3.Connection, peca: sqlite3.Row, botiga_id: str | 
                                   "plegable": x.get("plegable", False)}
                         for x in cfg.get("seccions_propies", [])},
             "text_accent": text_sobre(cfg["aparença"].get("color_principal") or "#14457D"),
+            "priv": privacitat_fitxa.peu(cfg["aparença"].get("nom_marca") or "", idioma),
             "previsualitza": previsualitza}
 
 
@@ -440,7 +441,7 @@ def text_sobre(color: str) -> str:
 def motius_pagina(cfg: dict, idioma: str) -> list[tuple[str, str]]:
     """[(clau, text)] dels motius que veu el client: els estàndard (amb la redacció de la marca, si en té)
     i els propis, en l'ordre de la configuració."""
-    from . import textos
+    from . import privacitat_fitxa, textos
     t = textos.TEXTOS[idioma]
     propis = {x["id"]: x for x in cfg.get("motius_propis", [])}
     redactats = cfg.get("textos_motius", {})

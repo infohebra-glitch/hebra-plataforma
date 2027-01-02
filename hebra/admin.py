@@ -10,10 +10,11 @@
   python -m hebra.admin usuari --correu bcn@marca.cat --nom "Botiga BCN" --rol botiga --botiga BCN-01
   python -m hebra.admin estoc estoc.csv              # botiga,gtin,unitats
   python -m hebra.admin shopify --botiga BCN-01      # sincronitza comandes i estoc (només lectura)
-  python -m hebra.admin retencio                     # esborra lectures i sensors més antics que HEBRA_RETENCIO_DIES
+  python -m hebra.admin retencio                     # esborra lectures/sensors antics i anonimitza la fitxa NFC (HEBRA_RETENCIO_*)
   python -m hebra.admin copia                        # còpia de seguretat comprovada (i enviada fora si HEBRA_COPIES_DESTI)
   python -m hebra.admin copies                       # llista les còpies locals
   python -m hebra.admin restaura FITXER.db.gz        # restaura una còpia (atureu abans hebra-web)
+  python -m hebra.admin prova-restauracio            # simulacre de restauració de la darrera còpia (no toca res)
   python -m hebra.admin demo-enllacos --botiga PROVA-01 --url https://plataforma.hebraia.com   # enllaços NFC per a la demo
   python -m hebra.admin demo-directe --botiga PROVA-01 --cabina 1 --minuts 3   # cabina ocupada en directe, sense lector
   python -m hebra.admin nfc-protegeix --model PH4012-166 --uid 04A1B2C3D4E5F6 --url https://plataforma.hebraia.com
@@ -31,13 +32,14 @@ import csv
 import getpass
 import io
 import json
+import os
 import secrets
 import sqlite3
 import sys
 from datetime import date
 from pathlib import Path
 
-from . import alertes, auth, autenticitat, cataleg, control, copies, db, demo_directe, demo_peca, estoc, proves, retencio, shopify, vendes
+from . import alertes, auth, autenticitat, benvinguda, cataleg, control, copies, db, demo_directe, demo_peca, estoc, proves, retencio, shopify, vendes
 from .integracions import ErrorIntegracio
 from .integracions import motor as integracions_motor
 from . import epc as epc_mod
@@ -188,6 +190,8 @@ def main() -> None:
     u.add_argument("--rol", required=True, choices=auth.ROLS)
     u.add_argument("--botiga", help="obligatori per al rol botiga")
     u.add_argument("--contrasenya", help="si no s'indica, es demana (no queda a l'historial)")
+    u.add_argument("--url", default=os.environ.get("HEBRA_URL_PUBLICA", ""),
+                   help="adreça pública (p. ex. https://plataforma.hebraia.com) per al correu de benvinguda")
     cc = sub.add_parser("contrasenya", help="posa una contrasenya nova a un usuari que ja existeix")
     cc.add_argument("--correu", required=True)
     cp = sub.add_parser("correu", help="envia un correu de prova amb la configuració SMTP actual")
@@ -196,6 +200,7 @@ def main() -> None:
     sub.add_parser("shopify").add_argument("--botiga", required=True)
     sub.add_parser("retencio")
     sub.add_parser("copia", help="còpia de seguretat de la base de dades")
+    sub.add_parser("prova-restauracio", help="simulacre: baixa la darrera còpia de fora i la restaura a part (no toca res)")
     sub.add_parser("copies", help="llista les còpies locals")
     r = sub.add_parser("restaura", help="restaura una còpia (amb el servei web aturat)")
     r.add_argument("fitxer")
@@ -233,7 +238,7 @@ def main() -> None:
     args = ap.parse_args()
 
     cfg = carrega()
-    if args.ordre in ("copia", "copies", "restaura"):
+    if args.ordre in ("copia", "copies", "restaura", "prova-restauracio"):
         sys.exit(_copies(args, cfg.ruta_bd))
     if args.ordre == "correu":
         sys.exit(correu_prova(cfg, args.a))
@@ -311,6 +316,11 @@ def main() -> None:
         except ValueError as e:
             sys.exit(str(e))
         print(f"Usuari {uid} creat: {args.correu} ({args.rol})")
+        if args.url:
+            ok = benvinguda.envia(cfg, args.nom, args.correu, args.rol, args.url.rstrip("/") + "/app/")
+            print("Correu de benvinguda enviat" if ok else "No s'ha enviat el correu de benvinguda (proveu el correu amb: hebra-admin correu)")
+        else:
+            print("Sense correu de benvinguda: afegiu --url https://<adreça de la plataforma>")
     elif args.ordre == "contrasenya":
         nova = getpass.getpass("Contrasenya nova: ")
         if nova != getpass.getpass("Repeteix-la: "):
@@ -329,7 +339,7 @@ def main() -> None:
         except ErrorIntegracio as e:
             sys.exit(str(e))
     elif args.ordre == "retencio":
-        print(retencio.neteja(con, cfg.retencio_dies))
+        print({**retencio.neteja(con, cfg.retencio_dies), **retencio.anonimitza_nfc(con, cfg.retencio_nfc_dies)})
 
 
 def _copies(args, ruta_bd: str) -> int:
@@ -348,6 +358,10 @@ def _copies(args, ruta_bd: str) -> int:
                 return 2
             else:
                 print("ATENCIÓ: només local (HEBRA_COPIES_DESTI és buit)", file=sys.stderr)
+        elif args.ordre == "prova-restauracio":
+            r = copies.simulacre(ruta_bd, cc)
+            print(f"Prova de restauració correcta: {r['fitxer']} ({r['origen']}), {r['taules']} taules, "
+                  f"{r['files']} files (la base de dades actual en té {r['files_actuals']})")
         elif args.ordre == "copies":
             for p in copies.llista(cc.carpeta_per(ruta_bd)):
                 print(f"{p}  {p.stat().st_size / 1e6:.1f} MB")

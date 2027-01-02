@@ -27,7 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import __version__, api, auth, db, fitxa, fitxa_config, informes, passarella, proves, retencio, temps, textos, vendes
-from . import autenticitat, imatges, informes_programats, marques, provadors, siluetes, web_marques
+from . import autenticitat, imatges, informes_programats, marques, privacitat_fitxa, provadors, siluetes, web_marques
 from .integracions import motor as integracions_motor
 from .config import carrega
 
@@ -94,7 +94,7 @@ async def _bucle_processament() -> None:
 def neteja_dades() -> dict:
     c = db.connecta(cfg.ruta_bd)
     try:
-        return retencio.neteja(c, cfg.retencio_dies)
+        return {**retencio.neteja(c, cfg.retencio_dies), **retencio.anonimitza_nfc(c, cfg.retencio_nfc_dies)}
     finally:
         c.close()
 
@@ -187,7 +187,7 @@ async def _cicle_de_vida(_app):
         imatges.omple_fons(c)  # v0.6: color de fons de les fotos d'abans
     except Exception:  # noqa: BLE001 — mai no ha d'impedir que la plataforma arrenqui
         log.exception("No s'han pogut desar les fotos de prova")
-    tasques = [asyncio.create_task(_bucle_retencio())] if cfg.retencio_dies > 0 else []
+    tasques = [asyncio.create_task(_bucle_retencio())] if cfg.retencio_dies > 0 or cfg.retencio_nfc_dies > 0 else []
     if cfg.processa_cada_min > 0:
         tasques.append(asyncio.create_task(_bucle_processament()))
     tasques.append(asyncio.create_task(_bucle_integracions()))
@@ -438,6 +438,30 @@ def imatge_silueta(familia: str, c: str = "B7B3B2"):
         raise HTTPException(404, "Silueta no trobada")
     return Response(siluetes.svg(familia, "#" + c), media_type="image/svg+xml",
                     headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/privacitat", response_class=HTMLResponse)
+def privacitat_fitxa_botiga(request: Request, lang: str | None = None, torna: str | None = None):
+    """Privacitat de la fitxa NFC amb el nom i el contacte de la marca d'aquesta instal·lació."""
+    ap = fitxa_config.efectiva(con, None)["aparença"]
+    ctx = privacitat_fitxa.context(ap.get("nom_marca") or "", ap.get("correu_privacitat"), cfg.retencio_nfc_dies,
+                                   fitxa.tria_idioma(lang, request.headers.get("accept-language"), list(privacitat_fitxa.IDIOMES)))
+    ctx.update(color=ap.get("color_principal"), torna=privacitat_fitxa.torna_segur(torna))
+    return plantilles.TemplateResponse(request, "privacitat_fitxa.html", ctx)
+
+
+@app.get("/privacitat/m/{marca_id}", response_class=HTMLResponse)
+def privacitat_pagina_marca(request: Request, marca_id: str, lang: str | None = None, torna: str | None = None):
+    """Privacitat de la pàgina de la peça d'una marca sense botiga, amb el seu nom."""
+    m = con.execute("SELECT id, nom FROM marca WHERE id = ?", (marca_id,)).fetchone()
+    if not m:
+        raise HTTPException(404, "Marca no trobada")
+    c = marques.config(con, marca_id)
+    ctx = privacitat_fitxa.context(m["nom"], c.get("correu_privacitat"), cfg.retencio_nfc_dies,
+                                   fitxa.tria_idioma(lang, request.headers.get("accept-language"), list(privacitat_fitxa.IDIOMES)),
+                                   tipus="marca")
+    ctx.update(color=(c.get("colors") or {}).get("principal"), torna=privacitat_fitxa.torna_segur(torna))
+    return plantilles.TemplateResponse(request, "privacitat_fitxa.html", ctx)
 
 
 @app.get("/p/{token}", response_class=HTMLResponse, dependencies=[Depends(limit_fitxa_get)])

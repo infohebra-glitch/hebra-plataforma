@@ -59,7 +59,7 @@ def test_config_general_botiga_i_efectiva(entorn):
 
     r = c.put("/api/v2/fitxa/config", json={"aparença": {"color_principal": "#aa0000", "nom_marca": "Lli"},
                                             "idiomes": ["es", "ca"]}).json()
-    assert r["general"]["aparença"] == {"color_principal": "#AA0000", "logo_data_url": None, "nom_marca": "Lli"}
+    assert r["general"]["aparença"] == {"color_principal": "#AA0000", "logo_data_url": None, "nom_marca": "Lli", "correu_privacitat": ""}
     assert r["general"]["idiomes"] == ["es", "ca"]
 
     r = c.put("/api/v2/fitxa/config?botiga=BCN-01",

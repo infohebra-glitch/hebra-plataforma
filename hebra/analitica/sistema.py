@@ -54,6 +54,7 @@ def estat_sistema(con: sqlite3.Connection, f: Filtre) -> dict:
         "cabines": cabines,
         "passarelles": passarella.estat(con),
         "copia_seguretat": copies.estat(con),
+        "prova_restauracio": copies.estat_simulacre(con),
         "darrera_venda": venda,
         "dies_sense_vendes": ((ara.date() - datetime.fromisoformat(venda[:10]).date()).days if venda else None),
         "peces_llegides": epcs["n"],

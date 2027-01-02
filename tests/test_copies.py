@@ -123,3 +123,34 @@ def test_estat_sistema_avisa_sense_copies(tmp_path, bd):
     assert st["alerta"] is True and st["hores"] >= 47
     copies.fes_copia(str(ruta), _cc(tmp_path, desti=""))
     assert estat_sistema(c, f)["copia_seguretat"]["alerta"] is False
+
+
+# ---------------------------------------------------------------- v0.11: prova de restauració setmanal
+
+def test_prova_de_restauracio_no_toca_la_bd_i_queda_a_l_estat(tmp_path, bd):
+    ruta, c = bd
+    cc = _cc(tmp_path)
+    assert copies.estat_simulacre(c)["alerta"] is True  # encara no se n'ha fet cap
+    copies.fes_copia(str(ruta), cc)
+    r = copies.simulacre(str(ruta), cc)
+    assert r["ok"] and r["origen"] == "local" and r["taules"] > 20 and 0 < r["files"] <= r["files_actuals"]
+    # La base de dades en marxa continua igual (només s'hi desa el resultat de la prova).
+    assert [x[0] for x in c.execute("SELECT id FROM botiga")] == ["BCN-01"]
+    assert not list((tmp_path / "copies").glob("*.db"))  # la restauració de prova no es queda enlloc
+    e = copies.estat_simulacre(c)
+    assert e["ok"] is True and e["alerta"] is False
+    # Al cap de 11 dies sense cap prova, avisa.
+    assert copies.estat_simulacre(c, ara=datetime.now(timezone.utc) + timedelta(days=11))["alerta"] is True
+    from datetime import date
+    assert estat_sistema(c, Filtre(botiga_id=None, des=date(2026, 11, 10), fins=date(2026, 11, 16)))["prova_restauracio"]["ok"]
+
+
+def test_prova_de_restauracio_detecta_una_copia_malmesa(tmp_path, bd):
+    ruta, c = bd
+    cc = _cc(tmp_path)
+    e = copies.fes_copia(str(ruta), cc)
+    (tmp_path / "copies" / e["fitxer"]).write_bytes(gzip.compress(b"no soc una base de dades"))
+    with pytest.raises(copies.ErrorCopia):
+        copies.simulacre(str(ruta), cc)
+    est = copies.estat_simulacre(c)
+    assert est["ok"] is False and est["alerta"] is True and est["error"]

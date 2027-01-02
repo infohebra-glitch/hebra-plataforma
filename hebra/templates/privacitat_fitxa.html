@@ -1,0 +1,23 @@
+<!doctype html>
+{# Privacitat de la fitxa NFC o de la pàgina de la peça, amb el nom i el contacte de la marca (hebra/privacitat_fitxa.py).
+   Pública, sense galetes ni scripts. #}
+<html lang="{{ idioma }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>{{ t.titol }} · {{ marca }}</title><link rel="stylesheet" href="/static/marques.css"></head>
+<body class="pc"{% if color %} style="--mq: {{ color }};"{% endif %}>
+<main class="pc-main">
+  <p class="pc-nom">{{ marca }}</p>
+  <h1 class="pc-titol">{{ t.titol }}</h1>
+  <p><strong>{{ t.frase }}</strong></p>
+  <section class="pc-bloc"><h2>{{ t.que_titol }}</h2><ul>{% for x in t.que %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="pc-bloc"><h2>{{ t.no_titol }}</h2><ul>{% for x in t.no %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="pc-bloc"><h2>{{ t.temps_titol }}</h2><p>{{ t.temps }}</p></section>
+  <section class="pc-bloc"><h2>{{ t.resp_titol }}</h2><p>{{ t.resp }}</p>
+    <p>{{ t.drets_abans }}<a href="mailto:{{ correu }}">{{ correu }}</a>{{ t.drets_despres }}</p></section>
+  <p><a href="{{ politica }}" rel="noopener">{{ t.mes }}</a>{% if torna %} · <a href="{{ torna }}">{{ t.torna }}</a>{% endif %}</p>
+  <nav class="pc-petit">{% for i in ['ca', 'es', 'en', 'fr'] %}{% if i != idioma %}<a href="?lang={{ i }}{% if torna %}&torna={{ torna|urlencode }}{% endif %}">{{ i|upper }}</a> {% endif %}{% endfor %}</nav>
+</main>
+<footer class="pc-peu">amb <strong>Hebra</strong></footer>
+</body>
+</html>

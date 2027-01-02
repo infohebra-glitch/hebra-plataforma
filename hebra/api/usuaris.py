@@ -3,10 +3,10 @@
 import sqlite3
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
-from hebra import auth
+from hebra import auth, benvinguda
 
 from .comu import NOMES_ADMIN, bd, rol
 
@@ -37,12 +37,17 @@ def usuaris(con: sqlite3.Connection = Depends(bd), _u: dict = Depends(rol(*NOMES
 
 
 @router.post("")
-def nou(cos: NouUsuari, con: sqlite3.Connection = Depends(bd), _u: dict = Depends(rol(*NOMES_ADMIN))) -> dict:
+def nou(cos: NouUsuari, request: Request, con: sqlite3.Connection = Depends(bd),
+        _u: dict = Depends(rol(*NOMES_ADMIN))) -> dict:
     try:
         uid = auth.crea_usuari(con, cos.correu, cos.nom, cos.rol, cos.contrasenya, cos.botiga_id)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return {"usuari": _json(con.execute("SELECT * FROM usuari WHERE id = ?", (uid,)).fetchone())}
+    # v0.11: correu de benvinguda amb la informació de privacitat (art. 14 RGPD). Mai porta la contrasenya.
+    enviada = benvinguda.envia(request.app.state.cfg, cos.nom, cos.correu, cos.rol,
+                               str(request.base_url).rstrip("/") + "/app/")
+    return {"usuari": _json(con.execute("SELECT * FROM usuari WHERE id = ?", (uid,)).fetchone()),
+            "benvinguda_enviada": enviada}
 
 
 @router.patch("/{uid}")

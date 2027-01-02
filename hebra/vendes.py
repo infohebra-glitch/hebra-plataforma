@@ -8,7 +8,7 @@ Format CSV mínim (capçalera obligatòria, separador coma o punt i coma):
   * `data_hora` pot ser només una data (AAAA-MM-DD). Llavors l'atribució és per dia.
   * `sku` s'accepta com a sinònim de `gtin`.
   * `quantitat` negativa = devolució.
-  * `tiquet` es desa xifrat (SHA-256 amb sal); mai en clar.
+  * `tiquet` es desa pseudonimitzat amb la clau de la marca (HMAC, hebra/pseudonim.py); mai en clar.
 
 Atribució: el mateix GTIN, a la mateixa botiga, entre l'inici de la prova i el
 tancament del dia. Cada línia de venda s'aparella amb una sola prova i al revés.
@@ -16,13 +16,12 @@ Només compten les proves de confiança alta o mitjana.
 """
 
 import csv
-import hashlib
 import io
 import os
 import sqlite3
 from datetime import datetime
 
-from . import temps
+from . import pseudonim, temps
 
 SAL_TIQUET = os.environ.get("HEBRA_SAL_TIQUET", "hebra-mvp")
 
@@ -32,7 +31,7 @@ ALIES = {"sku": "gtin", "data": "data_hora", "hora": "data_hora", "import_eur": 
 def _hash_tiquet(tiquet: str) -> str | None:
     if not tiquet:
         return None
-    return hashlib.sha256(f"{SAL_TIQUET}:{tiquet}".encode()).hexdigest()
+    return pseudonim.pseudonim(f"{SAL_TIQUET}:{tiquet}")
 
 
 def importa_csv(con: sqlite3.Connection, text: str) -> tuple[int, list[str]]:

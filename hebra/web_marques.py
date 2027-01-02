@@ -19,7 +19,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
-from . import auth, exporta_marques, grafics_svg, marques, pagines, temps
+from . import auth, benvinguda, exporta_marques, grafics_svg, marques, pagines, temps
 
 router = APIRouter(include_in_schema=False)
 plantilles = Jinja2Templates(directory=Path(__file__).parent / "templates")
@@ -967,11 +967,17 @@ def cervell_marca(request: Request, id: str = Form(...), nom: str = Form(...), c
 def cervell_usuari(request: Request, marca_id: str = Form(...), correu: str = Form(...), nom: str = Form(""),
                    contrasenya: str = Form(...)):
     nomes_admin(request)
+    con = _con(request)
     try:
-        marques.crea_usuari(_con(request), marca_id, correu, nom, contrasenya)
+        marques.crea_usuari(con, marca_id, correu, nom, contrasenya)
     except ValueError as e:
         return _torna("/cervell/", error=str(e))
-    return _torna("/cervell/", ok=f"Accés creat per a {correu}")
+    mq = marques.marca(con, marca_id)
+    # v0.11: correu de benvinguda amb la informació de privacitat (art. 14 RGPD). Mai porta la contrasenya.
+    enviada = benvinguda.envia(_cfg(request), nom, correu.strip(), "espai",
+                               str(request.base_url).rstrip("/") + "/m/entra", mq["nom"] if mq else marca_id)
+    nota = "correu de benvinguda enviat" if enviada else "sense correu de benvinguda (el correu no està configurat o ha fallat)"
+    return _torna("/cervell/", ok=f"Accés creat per a {correu} · {nota}")
 
 
 @router.post("/cervell/prova")
