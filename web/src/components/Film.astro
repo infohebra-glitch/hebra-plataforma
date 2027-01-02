@@ -5,7 +5,7 @@ const { src, poster, title, text, steps } = Astro.props;
 ---
 <section class="film" data-film>
   <div class="film-frame" data-film-frame>
-    <video muted playsinline loop autoplay preload="none" poster={poster} aria-hidden="true">
+    <video muted playsinline loop preload="none" poster={poster} aria-hidden="true">
       <source src={src} type="video/mp4" />
     </video>
     <div class="film-cap">

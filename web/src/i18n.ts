@@ -21,12 +21,23 @@ export const contacts = [
 // Clave pública de Web3Forms (web3forms.com, gratis). Vacía: el formulario abre el correo del visitante.
 export const formKey = '435be49d-46fb-4fdf-aee1-dfc823cf9c9a';
 export const mainEmail = 'clientes@hebraia.com';
+// Perfils públics d'Hebra. Surten al peu i a les dades estructurades (sameAs): cada perfil que enllaça a hebraia.com
+// i que hebraia.com enllaça reforça la identitat de la marca a Google. Buit = no es mostra.
+export const social: { name: string; url: string }[] = [
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/company/145439149/' },
+  { name: 'Instagram', url: 'https://www.instagram.com/hebra.trace/' },
+  { name: 'TikTok', url: 'https://www.tiktok.com/@hebra.trace' },
+].filter((s) => s.url);
+// Estadístiques sense galetes: Vercel Web Analytics (gratuït al pla Hobby). S'ha d'activar al tauler de Vercel
+// (projecte hebra-web → Analytics → Enable). false = no es carrega cap script i la privacitat diu que no n'hi ha.
+export const analytics = true;
 // Formulario de la newsletter en MailerLite (cuenta 2722998, grupo «Newsletter web hebraia.com»).
 export const newsletterAction = 'https://assets.mailerlite.com/jsonp/2722998/forms/204389154466825680/subscribe';
 
 export const ui = {
   es: {
-    nav: [['/probador/', 'Probador'], ['/origen/', 'Origen'], ['/ficha/', 'La ficha'], ['/como-funciona/', 'Cómo funciona'], ['/piloto/', 'Piloto'], ['/nosotros/', 'Nosotros'], ['/blog/', 'Blog']],
+    brands: 'Marcas', brandsSub: [['/probador/', 'Con tienda física'], ['/marcas-sin-tienda/', 'Sin tienda']],
+    nav: [['/origen/', 'Origen'], ['/ficha/', 'La ficha'], ['/como-funciona/', 'Cómo funciona'], ['/piloto/', 'Piloto'], ['/nosotros/', 'Nosotros'], ['/blog/', 'Blog']],
     contact: 'Contacto',
     demo: 'Pedir una demo',
     demoHero: 'Quiero una demo', demoCta: 'Reservar media hora', demoInline: 'Verlo en mi tienda',
@@ -35,7 +46,7 @@ export const ui = {
     navMain: 'Principal', navFoot: 'Pie de página', langLabel: 'Idioma',
     home: 'Inicio',
     footClaim: 'La prenda ya sabe dónde ha estado. Hebra hace que la marca lo sepa.',
-    pilot: 'El piloto',
+    pilot: 'El piloto', online: 'Para marcas sin tienda',
     newsletter: 'Newsletter',
     privacy: 'Privacidad',
     legal: 'Aviso legal',
@@ -49,7 +60,8 @@ export const ui = {
     titleHome: 'Hebra · Lo que pasa dentro del probador',
   },
   ca: {
-    nav: [['/probador/', 'Emprovador'], ['/origen/', 'Origen'], ['/ficha/', 'La fitxa'], ['/como-funciona/', 'Com funciona'], ['/piloto/', 'Pilot'], ['/nosotros/', 'Nosaltres'], ['/blog/', 'Blog']],
+    brands: 'Marques', brandsSub: [['/probador/', 'Amb botiga física'], ['/marcas-sin-tienda/', 'Sense botiga']],
+    nav: [['/origen/', 'Origen'], ['/ficha/', 'La fitxa'], ['/como-funciona/', 'Com funciona'], ['/piloto/', 'Pilot'], ['/nosotros/', 'Nosaltres'], ['/blog/', 'Blog']],
     contact: 'Contacte',
     demo: 'Demanar una demo',
     demoHero: 'Vull una demo', demoCta: 'Reservar mitja hora', demoInline: 'Veure-ho a la meva botiga',
@@ -58,7 +70,7 @@ export const ui = {
     navMain: 'Principal', navFoot: 'Peu de pàgina', langLabel: 'Idioma',
     home: 'Inici',
     footClaim: 'La peça ja sap on ha estat. Hebra fa que la marca ho sàpiga.',
-    pilot: 'El pilot',
+    pilot: 'El pilot', online: 'Per a marques sense botiga',
     newsletter: 'Newsletter',
     privacy: 'Privacitat',
     legal: 'Avís legal',
@@ -72,7 +84,8 @@ export const ui = {
     titleHome: 'Hebra · El que passa dins l’emprovador',
   },
   en: {
-    nav: [['/probador/', 'Fitting room'], ['/origen/', 'Origin'], ['/ficha/', 'The garment page'], ['/como-funciona/', 'How it works'], ['/piloto/', 'Pilot'], ['/nosotros/', 'About'], ['/blog/', 'Blog']],
+    brands: 'Brands', brandsSub: [['/probador/', 'With physical stores'], ['/marcas-sin-tienda/', 'Without a store']],
+    nav: [['/origen/', 'Origin'], ['/ficha/', 'The garment page'], ['/como-funciona/', 'How it works'], ['/piloto/', 'Pilot'], ['/nosotros/', 'About'], ['/blog/', 'Blog']],
     contact: 'Contact',
     demo: 'Book a demo',
     demoHero: 'Get a demo', demoCta: 'Book half an hour', demoInline: 'See it in my store',
@@ -81,14 +94,14 @@ export const ui = {
     navMain: 'Main', navFoot: 'Footer', langLabel: 'Language',
     home: 'Home',
     footClaim: 'The garment already knows where it has been. Hebra lets the brand know too.',
-    pilot: 'The pilot',
+    pilot: 'The pilot', online: 'For brands without a store',
     newsletter: 'Newsletter',
     privacy: 'Privacy',
     legal: 'Legal notice',
     cookies: 'Cookies',
     fichaDemo: 'See an example garment page',
     write: 'Write to us',
-    base: 'Hebra, Barcelona. Trace the truth.',
+    base: 'Hebra, Barcelona.',
     ctaTitle: 'Let’s talk about <em>your brand.</em>',
     ctaText: 'In half an hour we show you the tag, the garment page and the data with real garments. Then we work out together where to start in your store.',
     ctaSecondary: 'See the garment page',
